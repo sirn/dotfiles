@@ -67,6 +67,7 @@
 - Prefer `fd` over `find`, and pass an explicit project or subdirectory path to `fd`, `rg`, and `find`.
   - Do not search the full filesystem or home directory.
 - Prefer `podman` over `docker` when both are available.
+- Use exe.dev (`exe` skill) to create an ephemeral or persistent VM on the cloud (e.g., sandboxes, quick HTTPS-hosted services, or remote dev environments).
 - Do not edit lockfiles manually; regenerate them with the package manager.
 
 ## Editing & Quality
