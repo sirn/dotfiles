@@ -128,7 +128,6 @@
     llm-agents = {
       url = "github:numtide/llm-agents.nix";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
-      inputs.treefmt-nix.follows = "treefmt-nix";
       inputs.systems.follows = "systems-default";
       inputs.flake-parts.follows = "flake-parts";
     };
