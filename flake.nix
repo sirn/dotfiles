@@ -131,6 +131,12 @@
       inputs.systems.follows = "systems-default";
       inputs.flake-parts.follows = "flake-parts";
     };
+
+    # Terminal multiplexer.
+    rex = {
+      url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =

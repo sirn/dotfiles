@@ -6,6 +6,7 @@
   niri,
   nix-index-database,
   noctalia,
+  rex,
   overlays,
   stateVersion,
   modules,
@@ -91,6 +92,7 @@ in
             niri.homeModules.niri
             nix-index-database.homeModules.nix-index
             noctalia.homeModules.default
+            rex.homeManagerModules.default
             sops-nix.homeManagerModules.sops
             ../home-manager/modules
           ]

@@ -15,6 +15,7 @@ let
     inputs.niri.homeModules.niri
     inputs.nix-index-database.homeModules.nix-index
     inputs.noctalia.homeModules.default
+    inputs.rex.homeManagerModules.default
     inputs.sops-nix.homeManagerModules.sops
 
     # Configurations

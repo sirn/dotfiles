@@ -17,6 +17,7 @@ let
       niri
       nix-index-database
       noctalia
+      rex
       ;
     inherit overlays stateVersion modules;
   };
