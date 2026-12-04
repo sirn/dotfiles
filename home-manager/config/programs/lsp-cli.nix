@@ -2,12 +2,7 @@
 
 let
   lspInstructionText = lib.strings.trim ''
-    - Use the `lsp` skill for semantic code information.
-      - Start with `lsp session start --lsp <name>`.
-      - Stop with `lsp session stop --lsp <name>`.
-      - Use `grep` or `rg` for text search.
-      - Use `lsp` for types, definitions, references, and diagnostics.
-      - Use `lsp` for completion, symbols, and formatting.
+    - Use the `lsp` skill for semantic code navigation, types, definitions, references, and diagnostics.
   '';
 
   lspCommandContext = lib.strings.trim ''

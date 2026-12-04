@@ -50,9 +50,9 @@ in
       agentsCfg.instructionText
       + "\n\n"
       + lib.strings.trim ''
-        ## Editing restriction
+        ## Harness Constraints
 
-        - ~/.pi is managed by Nix. DO NOT EDIT FILES IN ~/.pi DIRECTLY.
+        - `~/.pi` is managed by Nix. Do not edit files under `~/.pi` directly.
       '';
   };
 

@@ -2,12 +2,7 @@
 
 let
   tuicrInstructionText = lib.strings.trim ''
-    - Use the `tuicr` skill to review code in live sessions.
-      - Read user comments with `tuicr review comments`.
-      - Add agent comments with `tuicr review add`.
-      - Control sessions with `tuicr review *`.
-      - Do not use the interactive TUI. It is for the user.
-      - Do not set a timeout. A timeout stops the user session.
+    - Use the `tuicr` skill and `tuicr review` CLI for live code reviews (do not run the interactive TUI or set a timeout on user review sessions).
   '';
 
   tuicrCommandContext = lib.strings.trim ''

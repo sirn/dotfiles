@@ -57,10 +57,7 @@ let
   '';
 
   repomanInstructionText = lib.strings.trim ''
-    - Use `repoman` to locate and manage project directories.
-      - Use `repoman list` to locate repositories.
-      - Use `repoman workspace list` to locate workspaces.
-      - Read the `repoman` skill before clone, batch update, or workspace operations.
+    - Use `repoman` (`repoman list`, `repoman workspace list`) to locate repositories and workspaces, and read the `repoman` skill before cloning, syncing, or modifying workspaces.
   '';
   fzyCmd = lib.getExe pkgs.fzy;
 in

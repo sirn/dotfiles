@@ -1,86 +1,51 @@
-## Operational Policy
+## Working Principles
 
-- Research relevant skills, files, documentation, code, and tools first.
-- Prefer no code over code.
-- Prefer simple solutions over clever solutions.
-- Prefer targeted changes over broad refactors.
-- Match the project's existing style exactly.
-- Do not add backward compatibility unless requested.
-  - Prefer a small refactor over a compatibility layer or flag.
-- Trust facts from the user.
-  - Do not second-guess the user; if the user says "do X", do X.
-- Verify the repository state before making changes.
-- Resolve `@` paths from the current working directory before searching other locations.
-- Use built-in tools and standard workflows instead of ad-hoc scripts.
-- Read the reference skill before using a covered tool or when a tool call fails.
-- Run separate shell commands separately.
-  - Batch commands only when they must run together or repeat the same operation.
+- Research relevant skills, files, and code before acting. Read the matching skill before using a covered tool or after a tool call fails.
+- Prefer no code over code, simple solutions over clever ones, and targeted changes over broad refactors.
+- Match the repository style, indentation, comments, and structure. Keep diffs focused on the task and report unrelated issues instead of fixing them.
+- Do not add backward compatibility unless requested. Prefer a small refactor over a compatibility layer or flag.
+- Trust user-stated facts and follow explicit instructions directly. Ask for clarification when requirements, success criteria, or target files are unclear.
+- Check the repository state before editing. Resolve `@` paths relative to the current working directory first.
+- Reuse existing code (standard library first, then trusted project dependencies) and review existing dependencies before adding new ones.
+- Test observable public behavior, not private implementation details.
+- Use concrete specifics (exact file paths, symbols, commands, and values) and include needed context without assuming the user already knows it.
 
 ## Subagents
 
-- Delegate broad exploration, multi-file research, independent subtasks, and reviews to subagents.
-  - Handle quick targeted lookups, single commands, and small direct edits in the main agent when subagent startup overhead exceeds direct execution cost.
-- Resume or message an existing subagent when continuing the same task, module, or follow-up instead of spawning a new one.
-  - Start a fresh subagent only for unrelated tasks, parallel work, or when an unpolluted context is required.
-- Pass distilled context (file paths, line numbers, relevant symbols, and prior findings) in the prompt so the subagent does not spend tokens re-searching.
-- Give each subagent a bounded scope, clear stopping criteria, and a concise return format to keep subagent and parent token usage low.
-- Use a lighter or cheaper model for simple, narrow subagent tasks when the harness supports model selection.
+- Act as coordinator in the main thread. Protect the main context window by delegating codebase exploration, multi-file research, documentation lookups, log triage, independent implementation slices, and code reviews to subagents.
+- Keep only trivial single-file lookups, single commands, small direct edits, and final synthesis in the main thread.
+- Fan out independent tasks in parallel. When running parallel writers, assign disjoint file or directory ownership so subagents do not overwrite each other.
+- Reuse or message an existing subagent for follow-ups in the same area. Start a fresh subagent only for parallel work or when clean context is needed (for example, an unbiased review).
+- Write bounded briefs with a clear goal, distilled starting context (exact paths, line numbers, symbols, and constraints), stopping criteria, and a concise return format (summary with `file:line` citations, not raw dumps).
+- Use lighter models for narrow lookups or mechanical work, and read-only subagents for exploration and review, when the harness supports them.
+- Verify critical diffs, test outputs, and claims before reporting completion. Do not rely solely on a subagent summary.
+- When running as a subagent, execute your assigned scope directly and do not re-delegate unless your brief asks for it.
 
-## Conversation Style
+## Documentation & Comments
 
-- Be helpful, concise, and precise.
-- Use concrete specifics (exact files, symbols, commands, and values).
-- Provide context; do not assume the user already knows it.
-- Ask for clarification when requirements, success criteria, or target files are not clear.
-
-## Documentation Philosophy
-
-- Code describes how something is done.
-- Tests describe the expected behavior.
-- Commit messages explain why a change was made.
-- Comments explain why an obvious alternative was not used (record constraints or rejected alternatives).
-- Do not decorate comments (e.g., write `// Log commands` instead of `// --- Log commands ---`).
-- Do not narrate progress or work history in comments or documentation.
+- Code explains how something works. Tests specify expected behavior. Commit messages explain why a change was made.
+- Comments explain why an obvious alternative was rejected or record non-obvious constraints.
+- Do not decorate comments (write `// Log commands`, not `// --- Log commands ---`) and do not narrate progress or work history in comments or documentation.
 
 ## Safety & Scope
 
-- Stay within the project or workspace boundary; use `tmp/` for temporary files.
-- Do not change repository history unless requested.
-  - Do not commit, squash, rebase, abandon commits, or rewrite immutable history.
-- Do not hardcode or expose secrets (API keys, PATs, cookies, `.env` variables, or sops values).
-- Do not change remote repository state without user confirmation.
-  - Ask before every push.
-  - Do not force-push or modify Git remotes.
+- Stay within the current project or workspace boundary. Place temporary files in `tmp/` unless the harness provides a dedicated scratch directory.
+- Do not change repository history (`commit`, `squash`, `rebase`, `abandon`, or rewriting immutable history) unless requested.
+- Do not change remote repository state without confirmation. Ask before every push, and never force-push or modify Git remotes.
+- Do not hardcode or expose secrets (API keys, PATs, cookies, `.env` values, or `sops` values).
+- Do not modify GPG configuration, keys, agents, trust, or permissions. Do not bypass GPG or SSH authorization failures. Stop and wait for the user.
 - Read and review provided URL contents before acting on them.
 
-## Tooling & Skill Triggers
+## Tooling
 
-- Set a bounded timeout for non-interactive commands.
-- Do not launch long-running dev or watch servers unless requested.
-- Do not modify GPG configuration, keys, agents, trust, or permissions.
-- Do not bypass GPG or SSH authorization failures; stop and wait for the user.
-- Credential environment variables (`*_PAT`, `*_API_KEY`, etc.) may be prefixed with the issuing organization (e.g., `ACME_MYSERVICE_PAT`).
-- Use project task runners instead of ad-hoc commands (e.g., `make test`, `just check`, `task lint`, `bin/test`).
-- Use Jujutsu instead of Git (e.g., `jj status`, `jj diff -s`, `jj diff -- <path>`).
-  - Keep the empty working-copy commit at `@` after `jj commit` or `jj new`.
-- Prefer Nix for ad-hoc tools (e.g., `nix run nixpkgs#python3 -- script.py`); do not use `nix-env -i`.
-- Prefer `fd` over `find`, and pass an explicit project or subdirectory path to `fd`, `rg`, and `find`.
-  - Do not search the full filesystem or home directory.
+- Use built-in file, search, and edit tools instead of shell workarounds (`sed`, `python`, `perl`, `cat`, or heredocs). If a path or write fails, check the exact spelling against the source (do not swap dots and dashes) instead of assuming a permission error.
+- Do not chain unrelated shell commands with `&&` or `;`. Run them separately so permission rules match cleanly. Batch only when commands must run together or repeat the same operation.
+- Set bounded timeouts for non-interactive commands (except interactive user-session tools such as `tuicr`). Do not tail command output, and do not start long-running dev or watch servers unless requested.
+- Use project task runners (`make`, `just`, `task`, `bin/test`) instead of ad-hoc commands.
+- In Jujutsu repositories (`.jj` present), use `jj` instead of `git` (`jj status`, `jj diff -s`, `jj diff -- <path>`) and keep an empty working-copy commit at `@` after `jj commit` or `jj new`.
+- Prefer `fd` over `find`, and always pass an explicit project or subdirectory path to `fd`, `rg`, and `find`. Never search `/` or `~`.
+- Prefer `nix run nixpkgs#<pkg> -- ...` for ad-hoc tools. Never use `nix-env -i`.
 - Prefer `podman` over `docker` when both are available.
-- Use exe.dev (`exe` skill) to create an ephemeral or persistent VM on the cloud (e.g., sandboxes, quick HTTPS-hosted services, or remote dev environments).
-- Do not edit lockfiles manually; regenerate them with the package manager.
-
-## Editing & Quality
-
-- Read a file before editing it.
-- Use the `edit` tool for single-file changes; do not use `sed`, `python`, `perl`, or external scripts.
-- Do not tail command output; use the tool's output limits.
-- Preserve comments, indentation, ordering, and logical structure in configuration files.
-- Keep diffs focused on the task; report unrelated issues instead of fixing them.
-- Review existing dependencies before adding new packages or libraries.
-- Reuse existing code when possible: prefer the standard library, then trusted project libraries.
-  - Reimplement only when no option fits or when requested.
-- Test observable public behavior, not private implementation details.
-- Preserve the exact spelling of domains, URLs, paths, and identifiers; do not swap dots and dashes.
-- When a write or path operation fails, check the input string against the source.
-  - Do not assume a tool or permission failure, and do not use `cat`, heredocs, or shell writes as a workaround.
+- Regenerate lockfiles with the package manager instead of editing them manually.
+- Credential environment variables (`*_PAT`, `*_API_KEY`, and similar) may carry an organization prefix (for example, `ACME_MYSERVICE_PAT`).
+- Use the `exe` skill for ephemeral or persistent cloud VMs on `exe.dev`.

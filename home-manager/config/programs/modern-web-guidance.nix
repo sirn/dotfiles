@@ -2,7 +2,7 @@
 
 let
   modernWebGuidanceInstructionText = lib.strings.trim ''
-    - Use the `modern-web-guidance` skill (and its `modern-web-guidance` CLI) for HTML, CSS, and client-side JS tasks.
+    - Use the `modern-web-guidance` skill and `modern-web-guidance` CLI for HTML, CSS, and client-side JS tasks.
   '';
 
   modernWebGuidanceCommandContext = lib.strings.trim ''

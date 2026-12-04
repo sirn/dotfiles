@@ -7,16 +7,7 @@
 
 let
   agentBrowserInstructionText = lib.strings.trim ''
-    - Use the `agent-browser` skill for browser automation.
-      - Use it to navigate, click, fill, take screenshots, and extract data.
-      - Use snapshots with `@eN` references.
-      - Use `eval` to run JavaScript.
-      - Prefer `curl` for static HTML and JSON.
-      - Before the first command, run `agent-browser skills get core`.
-      - Use `--full` when you need the full reference.
-      - The browser stays open between commands.
-      - Run `agent-browser close` when finished.
-      - Run `agent-browser close --all` to close all sessions.
+    - Use the `agent-browser` skill for browser automation (prefer `curl` for static HTML and JSON).
   '';
 
   agentBrowserCommandContext = lib.strings.trim ''

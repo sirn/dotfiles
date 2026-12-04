@@ -2,9 +2,7 @@
 
 let
   context7InstructionText = lib.strings.trim ''
-    - Use the `context7` skill for current library documentation.
-      - Read the documentation before you implement or write code.
-      - Examples include React, the Python standard library, and Rust.
+    - Use the `context7` skill for up-to-date library documentation before writing code.
   '';
 
   context7CommandContext = lib.strings.trim ''

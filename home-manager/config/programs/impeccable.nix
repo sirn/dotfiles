@@ -2,7 +2,7 @@
 
 let
   impeccableInstructionText = lib.strings.trim ''
-    - Use the `impeccable` skill (and its preinstalled `impeccable` CLI) for frontend UI design, critique, audit, and polish.
+    - Use the `impeccable` skill and `impeccable` CLI for frontend UI design, critique, audit, and polish.
   '';
 
   impeccableCommandContext = lib.strings.trim ''

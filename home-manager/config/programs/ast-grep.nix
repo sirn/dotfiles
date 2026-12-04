@@ -2,7 +2,7 @@
 
 let
   astGrepInstructionText = lib.strings.trim ''
-    - Use the `ast-grep` skill for structural code search and analysis using AST-based patterns.
+    - Use the `ast-grep` skill for AST-based structural code search and analysis.
   '';
 
   astGrepCommandContext = lib.strings.trim ''

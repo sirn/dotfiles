@@ -2,11 +2,7 @@
 
 let
   terminalUseInstructionText = lib.strings.trim ''
-    - Use `tu` for interactive applications and headless terminal sessions.
-      - Use it to send keys, read the screen, and control the mouse.
-      - Run `tu usage` before the first interaction.
-      - Use `--name` to manage multiple terminal sessions.
-      - The background daemon starts automatically.
+    - Use `tu` for interactive applications and headless terminal sessions. Run `tu usage` first and pass `--name` for multiple sessions.
   '';
 
   terminalUseCommandContext = lib.strings.trim ''
