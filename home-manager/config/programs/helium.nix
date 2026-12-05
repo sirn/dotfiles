@@ -11,5 +11,7 @@
   # so install it as a user package. On non-NixOS Linux, wrap with NixGL so
   # OpenGL/Vulkan libraries are available; on NixOS the wrapper is a
   # passthrough. macOS is not yet supported upstream.
-  home.packages = lib.mkIf (pkgs.stdenv.isLinux) [ (config.lib.nixGL.wrap pkgs.local.helium) ];
+  home.packages = lib.mkIf (pkgs.stdenv.hostPlatform.isLinux) [
+    (config.lib.nixGL.wrap pkgs.local.helium)
+  ];
 }

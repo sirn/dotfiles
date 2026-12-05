@@ -9,7 +9,7 @@
   # Not using services.ssh-agent.enable here since we need to configure this
   # on both Darwin and Linux; and services.ssh-agent.enable has an assertion
   # against non-Linux
-  systemd.user.services.ssh-agent = lib.mkIf pkgs.stdenv.isLinux {
+  systemd.user.services.ssh-agent = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     Install.WantedBy = [ "default.target" ];
 
     Unit = {
@@ -23,7 +23,7 @@
     };
   };
 
-  launchd.agents.ssh-agent = lib.mkIf pkgs.stdenv.isDarwin {
+  launchd.agents.ssh-agent = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
     enable = true;
     config = {
       RunAtLoad = true;

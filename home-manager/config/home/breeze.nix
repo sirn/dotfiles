@@ -79,7 +79,7 @@ let
   # ----------------------------------------------------
 
   gsettingsBin =
-    if pkgs.stdenv.isLinux && !config.targets.genericLinux.enable then
+    if pkgs.stdenv.hostPlatform.isLinux && !config.targets.genericLinux.enable then
       "${pkgs.glib.bin}/bin/gsettings"
     else
       "/usr/bin/gsettings";
@@ -195,7 +195,7 @@ let
 in
 {
   gtk = {
-    enable = pkgs.stdenv.isLinux;
+    enable = pkgs.stdenv.hostPlatform.isLinux;
 
     cursorTheme = {
       name = lib.mkDefault breezeCursorThemeName.${defaultColorSchemeName};
@@ -235,7 +235,7 @@ in
   qt = {
     # Setting qt platformTheme and style via Home Manager on non-NixOS
     # can cause SEGFAULT due to dependency mismatch.
-    enable = pkgs.stdenv.isLinux && !config.targets.genericLinux.enable;
+    enable = pkgs.stdenv.hostPlatform.isLinux && !config.targets.genericLinux.enable;
 
     platformTheme = {
       name = "kde";
@@ -266,10 +266,12 @@ in
 
     # On a non-NixOS, we just provide the proper environment variables
     # for it to pick up the correct themes installed with the system
-    sessionVariables = lib.mkIf (pkgs.stdenv.isLinux && config.targets.genericLinux.enable) {
-      QT_QPA_PLATFORMTHEME = config.qt.platformTheme.name;
-      QT_STYLE_OVERRIDE = config.qt.style.name;
-    };
+    sessionVariables =
+      lib.mkIf (pkgs.stdenv.hostPlatform.isLinux && config.targets.genericLinux.enable)
+        {
+          QT_QPA_PLATFORMTHEME = config.qt.platformTheme.name;
+          QT_STYLE_OVERRIDE = config.qt.style.name;
+        };
   };
 
   wayland.windowManager.sway = lib.mkIf swaycfg.enable {

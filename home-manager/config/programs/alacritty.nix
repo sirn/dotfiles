@@ -27,7 +27,7 @@ in
     package = config.lib.nixGL.wrap pkgs.alacritty;
 
     settings = {
-      window = if pkgs.stdenv.isDarwin then { option_as_alt = "Both"; } else { };
+      window = if pkgs.stdenv.hostPlatform.isDarwin then { option_as_alt = "Both"; } else { };
 
       font = {
         size = fontcfg.terminal.size;
@@ -40,7 +40,7 @@ in
       hints = {
         enabled = [
           {
-            command = if pkgs.stdenv.isDarwin then "open" else "${pkgs.xdg-utils}/bin/xdg-open";
+            command = if pkgs.stdenv.hostPlatform.isDarwin then "open" else "${pkgs.xdg-utils}/bin/xdg-open";
 
             hyperlinks = true;
             post_processing = true;

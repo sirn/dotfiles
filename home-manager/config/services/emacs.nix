@@ -12,7 +12,7 @@ let
 in
 {
   services.emacs = {
-    enable = pkgs.stdenv.isLinux;
+    enable = pkgs.stdenv.hostPlatform.isLinux;
 
     package = emacscfg.finalPackage;
 
@@ -26,7 +26,7 @@ in
     Environment = [ "COLORTERM=truecolor" ];
   };
 
-  launchd.agents.emacs = lib.mkIf pkgs.stdenv.isDarwin {
+  launchd.agents.emacs = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
     enable = true;
     config = {
       RunAtLoad = true;

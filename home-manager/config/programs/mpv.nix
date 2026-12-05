@@ -13,7 +13,7 @@
     # so OpenGL/Vulkan libraries are available.
     package = config.lib.nixGL.wrap pkgs.mpv;
 
-    profiles = lib.mkIf pkgs.stdenv.isLinux {
+    profiles = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       hdr = {
         profile-cond = "get(\"video-params/primaries\") == \"bt.2020\"";
         target-colorspace-hint = true;
@@ -23,7 +23,7 @@
 
     config = lib.mkMerge [
       { hwdec = "auto"; }
-      (lib.mkIf pkgs.stdenv.isLinux {
+      (lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
         vo = "gpu-next";
         gpu-api = "vulkan";
       })

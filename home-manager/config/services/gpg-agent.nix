@@ -22,7 +22,7 @@ in
 
     pinentry = {
       package = lib.mkDefault (
-        if pkgs.stdenv.isDarwin then
+        if pkgs.stdenv.hostPlatform.isDarwin then
           pkgs.pinentry_mac
         else if hasGui then
           pkgs.pinentry-qt
@@ -66,7 +66,7 @@ in
         ]) sockets
       );
     in
-    lib.mkIf (cfg.enable && pkgs.stdenv.isDarwin) {
+    lib.mkIf (cfg.enable && pkgs.stdenv.hostPlatform.isDarwin) {
       gpg-agent = lib.mkForce {
         enable = true;
         config = {
@@ -102,7 +102,7 @@ in
     # not expand XDG_RUNTIME_DIR mid-string; on Linux the %i token (uid)
     # resolves the runtime path at ssh runtime instead.
     IdentityAgent = lib.mkOverride 500 (
-      if pkgs.stdenv.isDarwin then
+      if pkgs.stdenv.hostPlatform.isDarwin then
         "${gpgcfg.homedir}/S.gpg-agent.ssh"
       else
         "/run/user/%i/gnupg/S.gpg-agent.ssh"

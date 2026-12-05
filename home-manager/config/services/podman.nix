@@ -10,7 +10,7 @@ let
 in
 {
   services.podman = {
-    enable = pkgs.stdenv.isLinux;
+    enable = pkgs.stdenv.hostPlatform.isLinux;
   };
 
   home.packages =
@@ -19,7 +19,7 @@ in
       podman-compose
       skopeo
     ]
-    ++ (if pkgs.stdenv.isDarwin then [ podman ] else [ ]);
+    ++ (if pkgs.stdenv.hostPlatform.isDarwin then [ podman ] else [ ]);
 
   # On Linux, also set DOCKER_HOST to use Podman socket
   home.sessionVariables = lib.mkIf cfg.enable {

@@ -23,7 +23,7 @@ in
   config = lib.mkIf cfg.enable {
     home.packages = [
       (
-        if pkgs.stdenv.isLinux then
+        if pkgs.stdenv.hostPlatform.isLinux then
           pkgs.writeShellScriptBin "zmx" ''
             exec ${pkgs.systemd}/bin/systemd-run \
               --user \

@@ -23,7 +23,7 @@ in
     initContent =
       let
         # Ensure sessionPath takes precedence over system paths on macOS
-        darwinPathFix = lib.optionalString pkgs.stdenv.isDarwin ''
+        darwinPathFix = lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
           # On macOS, system paths often get prepended after zshenv runs.
           # Re-ensure our preferred PATH order here in .zshrc
           export PATH="${config.home.profileDirectory}/bin:$PATH"

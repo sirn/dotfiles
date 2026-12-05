@@ -9,7 +9,7 @@ let
   inherit (config.home) homeDirectory;
 
   agentSocketPath =
-    if pkgs.stdenv.isDarwin then
+    if pkgs.stdenv.hostPlatform.isDarwin then
       "${homeDirectory}/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
     else
       "${homeDirectory}/.1password/agent.sock";
@@ -17,7 +17,7 @@ in
 {
   home.packages =
     with pkgs;
-    lib.optional (!pkgs.stdenv.isDarwin && !config.flatpak.enable) [ _1password-gui ];
+    lib.optional (!pkgs.stdenv.hostPlatform.isDarwin && !config.flatpak.enable) [ _1password-gui ];
 
   programs.ssh.settings."*" = {
     "IdentityAgent" = lib.mkOverride 250 "\"${agentSocketPath}\"";

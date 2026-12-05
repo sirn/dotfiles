@@ -36,7 +36,7 @@
                       meta.mainProgram = "uv";
                     };
 
-                    actualUv = if prev.stdenv.isLinux then fhsUv else prev.uv;
+                    actualUv = if prev.stdenv.hostPlatform.isLinux then fhsUv else prev.uv;
                   in
                   ''
                     mkdir -p $out/bin

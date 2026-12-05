@@ -9,7 +9,7 @@ let
   inherit (config.home) homeDirectory;
 
   agentSocketPath =
-    if pkgs.stdenv.isDarwin then
+    if pkgs.stdenv.hostPlatform.isDarwin then
       "${homeDirectory}/.bitwarden-ssh-agent.sock"
     else if config.flatpak.enable then
       "${homeDirectory}/.var/app/com.bitwarden.desktop/data/.bitwarden-ssh-agent.sock"

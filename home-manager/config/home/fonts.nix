@@ -52,9 +52,9 @@ in
   ];
 
   # https://wiki.archlinux.org/title/Font_configuration
-  gtk.gtk4.extraConfig = lib.mkIf pkgs.stdenv.isLinux { gtk-hint-font-metrics = true; };
+  gtk.gtk4.extraConfig = lib.mkIf pkgs.stdenv.hostPlatform.isLinux { gtk-hint-font-metrics = true; };
 
-  home.file = lib.mkIf pkgs.stdenv.isLinux {
+  home.file = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     ".config/fontconfig/conf.d/21-emoji.conf" = {
       text = ''
         <?xml version='1.0'?>

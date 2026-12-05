@@ -7,7 +7,7 @@ in
   programs.zellij = {
     enable = true;
     package =
-      if pkgs.stdenv.isLinux then
+      if pkgs.stdenv.hostPlatform.isLinux then
         pkgs.writeShellScriptBin "zellij" ''
           exec ${pkgs.systemd}/bin/systemd-run \
             --user \

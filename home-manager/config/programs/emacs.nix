@@ -16,7 +16,7 @@ let
 
   # Emacs font size: use 1.33x on Linux for better readability (16 vs 12)
   emacsFontSize =
-    if pkgs.stdenv.isDarwin then
+    if pkgs.stdenv.hostPlatform.isDarwin then
       config.home.fonts.editor.size
     else
       builtins.floor (config.home.fonts.editor.size * 1.33 + 0.5);
@@ -37,9 +37,9 @@ let
   hasGui = swaycfg.enable || niricfg.enable;
 
   baseEmacs =
-    if (pkgs.stdenv.isLinux && hasGui) then
+    if (pkgs.stdenv.hostPlatform.isLinux && hasGui) then
       pkgs.emacs-pgtk
-    else if pkgs.stdenv.isDarwin then
+    else if pkgs.stdenv.hostPlatform.isDarwin then
       pkgs.emacs
     else
       pkgs.emacs-nox;
@@ -169,7 +169,7 @@ let
       # loads no user config. emacsWithPackages later wraps this same binary
       # with a package-load shell (.Emacs-wrapped) that execs through here, so
       # pointing it at the already-wrapped bin/emacs propagates the flag.
-      ${lib.optionalString pkgs.stdenv.isDarwin ''
+      ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
         appEmacs="$out/Applications/Emacs.app/Contents/MacOS/Emacs"
         rm "$appEmacs"
         makeWrapper "$out/bin/emacs" "$appEmacs"
@@ -334,7 +334,7 @@ in
           [ ]
       )
       ++ (
-        if pkgs.stdenv.isDarwin then
+        if pkgs.stdenv.hostPlatform.isDarwin then
           [
             exec-path-from-shell
             osx-trash

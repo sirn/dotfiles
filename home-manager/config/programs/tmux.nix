@@ -12,7 +12,7 @@ in
   programs.tmux = {
     enable = true;
     package =
-      if pkgs.stdenv.isLinux then
+      if pkgs.stdenv.hostPlatform.isLinux then
         pkgs.writeShellScriptBin "tmux" ''
           exec ${pkgs.systemd}/bin/systemd-run \
             --user \
@@ -110,7 +110,7 @@ in
       bind -T prefix X resize-pane -x 85%
       bind -T prefix Y resize-pane -y 85%
 
-      ${lib.optionalString pkgs.stdenv.isDarwin ''
+      ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
         bind -T copy-mode M-w send -X copy-pipe-and-cancel "pbcopy"
         bind -T copy-mode-vi y send -X copy-pipe-and-cancel "pbcopy"
       ''}

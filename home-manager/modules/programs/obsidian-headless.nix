@@ -91,8 +91,8 @@ in
 
     home.packages = [ cfg.package ];
 
-    systemd.user.services = lib.mkIf pkgs.stdenv.isLinux systemdServices;
+    systemd.user.services = lib.mkIf pkgs.stdenv.hostPlatform.isLinux systemdServices;
 
-    launchd.agents = lib.mkIf pkgs.stdenv.isDarwin launchdAgents;
+    launchd.agents = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin launchdAgents;
   };
 }

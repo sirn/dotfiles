@@ -30,6 +30,11 @@
     includes = [
       "${config.home.homeDirectory}/.ssh/config.d/*"
     ]
-    ++ (if pkgs.stdenv.isDarwin then [ "${config.home.homeDirectory}/.orbstack/ssh/config" ] else [ ]);
+    ++ (
+      if pkgs.stdenv.hostPlatform.isDarwin then
+        [ "${config.home.homeDirectory}/.orbstack/ssh/config" ]
+      else
+        [ ]
+    );
   };
 }

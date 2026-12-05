@@ -11,7 +11,7 @@ let
   waybarcfg = config.programs.waybar;
 in
 {
-  systemd.user.services.sway-audio-idle-inhibit = lib.mkIf pkgs.stdenv.isLinux {
+  systemd.user.services.sway-audio-idle-inhibit = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     Unit = {
       After = [ config.wayland.systemd.target ];
       PartOf = [ config.wayland.systemd.target ];

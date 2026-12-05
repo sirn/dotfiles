@@ -41,7 +41,7 @@ let
 in
 {
   systemd.user.services.kwallet-pam =
-    lib.mkIf (pkgs.stdenv.isLinux && !config.targets.genericLinux.enable)
+    lib.mkIf (pkgs.stdenv.hostPlatform.isLinux && !config.targets.genericLinux.enable)
       {
         Unit = {
           Description = "KWallet PAM Init";
@@ -67,7 +67,7 @@ in
       };
 
   xdg.configFile."systemd/user/xdg-desktop-portal.service.d/10-kwallet-pam.conf" =
-    lib.mkIf (pkgs.stdenv.isLinux && !config.targets.genericLinux.enable)
+    lib.mkIf (pkgs.stdenv.hostPlatform.isLinux && !config.targets.genericLinux.enable)
       {
         text = ''
           [Unit]

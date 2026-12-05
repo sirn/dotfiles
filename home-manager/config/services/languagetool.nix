@@ -1,7 +1,7 @@
 { lib, pkgs, ... }:
 
 {
-  systemd.user.services.languagetool = lib.mkIf pkgs.stdenv.isLinux {
+  systemd.user.services.languagetool = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     Install.WantedBy = [ "default.target" ];
 
     Unit = {

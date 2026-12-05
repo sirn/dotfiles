@@ -22,7 +22,8 @@ in
   programs.ghostty = {
     enable = true;
 
-    package = if pkgs.stdenv.isLinux then config.lib.nixGL.wrap pkgs.ghostty else pkgs.ghostty-bin;
+    package =
+      if pkgs.stdenv.hostPlatform.isLinux then config.lib.nixGL.wrap pkgs.ghostty else pkgs.ghostty-bin;
 
     settings = lib.mkMerge [
       {
@@ -32,7 +33,7 @@ in
         # breaking Evil insert-mode escape in Emacs.
         keybind = [ "ctrl+bracket_left=text:\\x1b" ];
       }
-      (lib.mkIf pkgs.stdenv.isLinux {
+      (lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
         font-size = fontcfg.terminal.size;
 
         window-theme = "auto";
@@ -48,7 +49,7 @@ in
         # at fractional scales on Wayland.
         window-decoration = "server";
       })
-      (lib.mkIf pkgs.stdenv.isDarwin {
+      (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
         font-size = fontcfg.terminal.size;
 
         window-theme = "auto";

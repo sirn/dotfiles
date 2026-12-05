@@ -40,7 +40,7 @@ in
 
       size = mkOption {
         type = types.int;
-        default = if pkgs.stdenv.isDarwin then 14 else 12;
+        default = if pkgs.stdenv.hostPlatform.isDarwin then 14 else 12;
         description = "Font size for terminal emulators.";
       };
     };
@@ -55,7 +55,7 @@ in
 
       size = mkOption {
         type = types.int;
-        default = if pkgs.stdenv.isDarwin then 14 else 12;
+        default = if pkgs.stdenv.hostPlatform.isDarwin then 14 else 12;
         description = "Font size for text editors.";
       };
     };

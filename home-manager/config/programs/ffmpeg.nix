@@ -8,7 +8,7 @@
 {
   home.packages = with pkgs; [
     (ffmpeg-full.override (
-      if pkgs.stdenv.isLinux then
+      if pkgs.stdenv.hostPlatform.isLinux then
         {
           withMfx = false;
           withVpl = true;

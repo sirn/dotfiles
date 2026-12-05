@@ -14,7 +14,9 @@ in
 
     # If NixGL is configured (i.e. non-NixOS), wrap with NixGL so OpenGL/Vulkan libraries are available.
     # On macOS, user should install Firefox by themselves.
-    package = lib.mkDefault (if pkgs.stdenv.isLinux then config.lib.nixGL.wrap pkgs.firefox else null);
+    package = lib.mkDefault (
+      if pkgs.stdenv.hostPlatform.isLinux then config.lib.nixGL.wrap pkgs.firefox else null
+    );
 
     # By default, this is set to 2, which fails on non-NixOS Firefox
     # https://github.com/nix-community/home-manager/issues/6170
@@ -70,7 +72,7 @@ in
     let
       firefoxExec = lib.getExe config.programs.firefox.finalPackage;
     in
-    lib.mkIf (config.programs.firefox.enable && pkgs.stdenv.isLinux) (
+    lib.mkIf (config.programs.firefox.enable && pkgs.stdenv.hostPlatform.isLinux) (
       lib.mapAttrs' (name: profile: {
         name = "firefox-${name}";
         value = {
@@ -160,7 +162,7 @@ in
             PLISTEOF
           '';
     in
-    lib.mkIf (config.programs.firefox.enable && pkgs.stdenv.isDarwin) (
+    lib.mkIf (config.programs.firefox.enable && pkgs.stdenv.hostPlatform.isDarwin) (
       map (name: mkFirefoxProfileApp name) (
         builtins.filter (name: name != "main") (builtins.attrNames firefoxProfiles)
       )

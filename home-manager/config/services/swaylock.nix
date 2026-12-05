@@ -18,7 +18,7 @@ in
 {
   programs.swaylock = {
     # swaylock needs to access PAM, so we must use the system package on non-NixOS
-    enable = pkgs.stdenv.isLinux && !config.targets.genericLinux.enable;
+    enable = pkgs.stdenv.hostPlatform.isLinux && !config.targets.genericLinux.enable;
 
     settings = {
       daemonize = true;

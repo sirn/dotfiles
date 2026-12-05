@@ -24,7 +24,7 @@ let
     meta.mainProgram = "uv";
   };
 
-  actualUv = if stdenv.isLinux then fhsUv else uv;
+  actualUv = if stdenv.hostPlatform.isLinux then fhsUv else uv;
 in
 stdenv.mkDerivation {
   pname = "wrapped-uv";

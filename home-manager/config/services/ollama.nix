@@ -3,7 +3,7 @@
 {
   home.packages = [ pkgs.ollama ];
 
-  systemd.user.services.ollama = lib.mkIf pkgs.stdenv.isLinux {
+  systemd.user.services.ollama = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     Install.WantedBy = [ "default.target" ];
 
     Unit = {
@@ -19,7 +19,7 @@
     };
   };
 
-  launchd.agents.ollama = lib.mkIf pkgs.stdenv.isDarwin {
+  launchd.agents.ollama = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
     enable = true;
     config = {
       Label = "org.nix-community.home.ollama";
