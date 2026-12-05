@@ -21,5 +21,6 @@
     ./services/avahi.nix
     ./services/chrony.nix
     ./services/openssh.nix
+    ./services/rex.nix
   ];
 }
