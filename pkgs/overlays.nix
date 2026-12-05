@@ -1,27 +1,4 @@
-{ inputs, nixpkgsConfig }:
-let
-  compatOverlays = [
-    # Bun-compiled tailwindcss standalone is only linker-signed, which
-    # amfid kills on recent macOS; trunk's tailwind hook then can't read
-    # its version offline.
-    #
-    # TODO: revisit after macOS 27 is released.
-    (
-      final: prev:
-      prev.lib.optionalAttrs prev.stdenv.hostPlatform.isDarwin {
-        tailwindcss_4 = prev.tailwindcss_4.overrideAttrs (
-          final': prev': {
-            postFixup = (prev'.postFixup or "") + ''
-              /usr/bin/codesign -f -s - $out/bin/.tailwindcss-wrapped
-            '';
-          }
-        );
-      }
-    )
-  ];
-in
-compatOverlays
-++ [
+{ inputs, nixpkgsConfig }: [
   inputs.nixgl.overlay
   inputs.emacs-overlay.overlay
 
@@ -29,7 +6,6 @@ compatOverlays
     unstable = import inputs.nixpkgs-unstable {
       system = final.stdenv.hostPlatform.system;
       config = nixpkgsConfig;
-      overlays = compatOverlays;
     };
 
     nur = import inputs.nur {
