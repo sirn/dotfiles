@@ -17,7 +17,9 @@ let
 
     exa-cli = (callPackage ./by-name/exa-cli/package.nix { });
 
-    fizzterm = (callPackage ./by-name/fizzterm/package.nix { });
+    fizzterm = (
+      callPackage ./by-name/fizzterm/package.nix { wasm-bindgen-cli = prev.wasm-bindgen-cli_0_2_121; }
+    );
 
     impeccable = (callPackage ./by-name/impeccable/package.nix { });
 

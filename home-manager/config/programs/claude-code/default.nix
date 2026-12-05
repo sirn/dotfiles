@@ -132,16 +132,6 @@ let
     text = builtins.readFile ./statusline.sh;
   };
 
-  # Claude Code only discovers immediate children of ~/.claude/skills.
-  # Link each rendered skill individually so grouped vendored skill sets are flattened
-  # into the shape Claude expects while still allowing unmanaged local skills.
-  claudeSkillLinks = lib.listToAttrs (
-    map (skill: {
-      name = ".claude/skills/${skill.name}";
-      value.source = agentsCfg.skillTrees + "/${skill.name}";
-    }) agentsCfg.discoveredSkills
-  );
-
   wrappedClaude = config.agents.sandbox.mkWrapper {
     name = "claude";
     package = pkgs.llm-agents.claude-code;
@@ -157,6 +147,7 @@ in
     package = wrappedClaude;
 
     context = agentsCfg.instructionText;
+    skills = toString agentsCfg.skillTrees;
     mcpServers = toClaudeCodeMcpServers config.programs.mcp.servers;
 
     settings = {
@@ -184,21 +175,18 @@ in
     ];
   };
 
-  home.file = lib.mkIf cfg.enable (
-    {
-      ".claude/keybindings.json".text = builtins.toJSON {
-        "$schema" = "https://www.schemastore.org/claude-code-keybindings.json";
-        "$docs" = "https://code.claude.com/docs/en/keybindings";
-        bindings = [
-          {
-            context = "Chat";
-            bindings = {
-              "ctrl+j" = "chat:newline";
-            };
-          }
-        ];
-      };
-    }
-    // claudeSkillLinks
-  );
+  home.file = lib.mkIf cfg.enable {
+    "${cfg.configDir}/keybindings.json".text = builtins.toJSON {
+      "$schema" = "https://www.schemastore.org/claude-code-keybindings.json";
+      "$docs" = "https://code.claude.com/docs/en/keybindings";
+      bindings = [
+        {
+          context = "Chat";
+          bindings = {
+            "ctrl+j" = "chat:newline";
+          };
+        }
+      ];
+    };
+  };
 }

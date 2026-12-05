@@ -9,7 +9,7 @@ in
     default = { };
     description = ''
       Configuration settings passed to Codex via `-c` wrapper flags,
-      leaving `~/.codex/config.toml` writable for runtime state.
+      leaving `config.toml` writable for runtime state.
     '';
   };
 }

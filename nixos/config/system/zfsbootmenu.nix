@@ -13,7 +13,6 @@
     "rootfstype=zfs"
     "rootflags=zfsutil"
   ];
-  boot.zfs.forceImportRoot = false;
 
   boot.loader.zfsbootmenu = {
     enable = true;

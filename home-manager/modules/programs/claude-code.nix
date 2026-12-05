@@ -78,16 +78,16 @@ let
     in
     pkgs.writeScriptBin "claude-${name}" ''
       #!${pkgs.runtimeShell}
-      export CLAUDE_CONFIG_DIR="$HOME/${profile.configDir}"
+      export CLAUDE_CONFIG_DIR=${lib.escapeShellArg profile.configDir}
       ${profile.extraScript}
       exec ${lib.getExe cfg.finalPackage} ${lib.escapeShellArgs pluginArgs} "$@"
     '';
 
   mkProfileOptions = name: {
     configDir = lib.mkOption {
-      type = lib.types.str;
-      default = ".claude-${name}";
-      description = "Directory holding this profile's Claude Code configuration, relative to the home directory.";
+      type = lib.types.externalPath;
+      default = "${cfg.configDir}-${name}";
+      description = "Absolute path to this profile's Claude Code configuration directory.";
     };
 
     settings = lib.mkOption {
@@ -171,7 +171,7 @@ in
     home.packages = lib.mapAttrsToList mkWrapper cfg.extraProfiles;
 
     agents.sandbox.extraWritePaths = lib.mapAttrsToList (
-      _: profile: "${config.home.homeDirectory}/${profile.configDir}"
+      _: profile: profile.configDir
     ) cfg.extraProfiles;
   };
 }

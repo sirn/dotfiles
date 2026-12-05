@@ -21,8 +21,10 @@
     };
   };
 
-  home = lib.mkIf pkgs.stdenv.isLinux {
-    sessionVariablesExtra = ''
+  home = {
+    preferXdgDirectories = true;
+
+    sessionVariablesExtra = lib.mkIf pkgs.stdenv.isLinux ''
       if [ -z "$XDG_RUNTIME_DIR" ]; then
         export XDG_RUNTIME_DIR=/run/user/$(id -u)
 

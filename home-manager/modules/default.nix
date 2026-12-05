@@ -11,7 +11,6 @@
     ./programs/niri.nix
     ./programs/claude-code.nix
     ./programs/codex.nix
-    ./programs/pi-coding-agent.nix
     ./programs/lofi.nix
     ./programs/obsidian-headless.nix
     ./programs/zmx.nix

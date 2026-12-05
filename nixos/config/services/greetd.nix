@@ -7,7 +7,7 @@
 
 let
   regreetSwayCfg = pkgs.writeText "sway-regreet-config" ''
-    exec "${lib.getExe config.programs.regreet.package}; ${config.programs.sway.package}/bin/swaymsg exit"
+    exec "${lib.getExe config.services.displayManager.regreet.package}; ${config.programs.sway.package}/bin/swaymsg exit"
 
     exec ${lib.getExe pkgs.swayidle} -w \
         timeout 180 '${lib.getExe' config.programs.sway.package "swaymsg"} "output * dpms off"' \
@@ -26,7 +26,7 @@ in
     };
   };
 
-  programs.regreet = {
+  services.displayManager.regreet = {
     enable = true;
 
     font = {

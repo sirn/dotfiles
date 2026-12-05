@@ -34,6 +34,10 @@ in
     package = wrappedPi;
 
     settings = {
+      defaultProvider = lib.mkDefault "google";
+      defaultModel = lib.mkDefault "gemini-3.8-flash";
+      defaultThinkingLevel = lib.mkDefault "high";
+      extensions = lib.mkDefault [ ];
       quietStartup = true;
       hideThinkingBlock = false;
       retry = {
@@ -42,7 +46,7 @@ in
       };
     };
 
-    instructionText =
+    context =
       agentsCfg.instructionText
       + "\n\n"
       + lib.strings.trim ''
@@ -51,6 +55,8 @@ in
         - ~/.pi is managed by Nix. DO NOT EDIT FILES IN ~/.pi DIRECTLY.
       '';
   };
+
+  programs.git.ignores = lib.mkIf config.programs.pi-coding-agent.enable [ ".pi/" ];
 
   home.file.".pi/agent/skills".source = config.agents.skillTrees;
 }

@@ -102,8 +102,6 @@ let
     ;; Writes: default-denied; allow only working tree + agent state dirs
     (allow file-write* (subpath (param "WORKDIR")))
     (allow file-write* (subpath (string-append (param "HOME") "/.pi")))
-    (allow file-write* (subpath (string-append (param "HOME") "/.claude")))
-    (allow file-write* (subpath (string-append (param "HOME") "/.codex")))
     (allow file-write* (subpath (string-append (param "HOME") "/.gemini")))
     ;; Lofi transcripts, discovery cache, and session scratch.
     (allow file-write* (subpath (string-append (param "HOME") "/.local/state/lofi")))
@@ -189,7 +187,10 @@ let
         fi
       ''}
       exec "${lib.getExe package}"${escapedExtraArgs} "$@"
-    '';
+    ''
+    // {
+      inherit (package) version;
+    };
 in
 {
   options.agents.sandbox = {

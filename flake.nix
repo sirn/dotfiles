@@ -3,7 +3,7 @@
 
   inputs = {
     nixpkgs = {
-      url = "github:nixos/nixpkgs/nixos-26.05";
+      url = "github:nixos/nixpkgs/nixos-26.11";
     };
 
     nixpkgs-unstable = {
@@ -14,7 +14,7 @@
     ##
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -146,7 +146,7 @@
         allowUnfree = true;
       };
 
-      stateVersion = "26.05";
+      stateVersion = "26.11";
 
       overlays = import ./pkgs/overlays.nix { inherit inputs nixpkgsConfig; };
 

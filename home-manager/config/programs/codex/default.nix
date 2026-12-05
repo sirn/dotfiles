@@ -56,7 +56,7 @@ let
     ) servers;
 
   # Convert nested attribute sets into `-c dotted.key=tomlValue` CLI flags so
-  # declarative settings are applied without mutating `~/.codex/config.toml`.
+  # declarative settings are applied without mutating `config.toml`.
   toConfigFlags =
     let
       flatten =
@@ -78,15 +78,6 @@ let
     in
     flatten "";
 
-  # Link each rendered skill individually so ~/.codex/skills remains a writable
-  # directory for runtime .system skills and unmanaged local skills.
-  codexSkillLinks = lib.listToAttrs (
-    map (skill: {
-      name = ".codex/skills/${skill.name}";
-      value.source = agentsCfg.skillTrees + "/${skill.name}";
-    }) agentsCfg.discoveredSkills
-  );
-
   wrappedCodex = config.agents.sandbox.mkWrapper {
     name = "codex";
     package = pkgs.llm-agents.codex;
@@ -101,6 +92,7 @@ in
     enable = true;
     package = wrappedCodex;
     context = agentsCfg.instructionText;
+    skills = toString agentsCfg.skillTrees;
     rules.default = rulesContent;
 
     settingsOverride = {
@@ -129,6 +121,4 @@ in
       mcp_servers = toCodexMcpServers config.programs.mcp.servers;
     };
   };
-
-  home.file = lib.mkIf cfg.enable codexSkillLinks;
 }
