@@ -13,18 +13,7 @@
       pkgs = final;
     };
 
-    llm-agents =
-      let
-        raw = inputs.llm-agents.packages.${final.stdenv.hostPlatform.system};
-      in
-      raw
-      // {
-        # nixpkgs-unstable made aws-lc's OpenSSL shim opt-in, so openssl-sys
-        # no longer finds the `openssl.pc` this package expects.
-        codex = raw.codex.overrideAttrs (prev: {
-          buildInputs = prev.buildInputs ++ [ final.unstable.openssl ];
-        });
-      };
+    llm-agents = inputs.llm-agents.packages.${final.stdenv.hostPlatform.system};
 
     local = (import ./default.nix final prev inputs).${final.stdenv.hostPlatform.system};
   })
