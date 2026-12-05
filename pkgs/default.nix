@@ -5,9 +5,7 @@ let
   commonPackages = {
     asdcontrol = (callPackage ./by-name/asdcontrol/package.nix { });
 
-    ast-grep = (
-      callPackage ./by-name/ast-grep-skills/package.nix { ast-grep = final.unstable.ast-grep; }
-    );
+    ast-grep = (callPackage ./by-name/ast-grep-skills/package.nix { });
 
     lofi = (callPackage ./by-name/lofi/package.nix { });
 

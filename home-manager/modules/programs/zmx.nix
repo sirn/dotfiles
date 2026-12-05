@@ -7,7 +7,6 @@
 
 let
   cfg = config.programs.zmx;
-  zmx = pkgs.unstable.zmx;
 in
 {
   options.programs.zmx = {
@@ -31,10 +30,10 @@ in
               --quiet \
               --slice=app.slice \
               -- \
-              ${lib.getExe zmx} "$@"
+              ${lib.getExe pkgs.zmx} "$@"
           ''
         else
-          zmx
+          pkgs.zmx
       )
     ];
 

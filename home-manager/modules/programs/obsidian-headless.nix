@@ -55,8 +55,8 @@ in
 
     package = mkOption {
       type = types.package;
-      default = pkgs.unstable.obsidian-headless;
-      defaultText = "pkgs.unstable.obsidian-headless";
+      default = pkgs.obsidian-headless;
+      defaultText = "pkgs.obsidian-headless";
       description = "The obsidian-headless package to use.";
     };
 

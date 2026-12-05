@@ -18,5 +18,5 @@ in
 
   agents.commandContext = lib.mkAfter tuicrCommandContext;
 
-  home.packages = [ pkgs.llm-agents.tuicr ];
+  home.packages = [ pkgs.tuicr ];
 }
