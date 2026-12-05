@@ -13,6 +13,7 @@
     ./programs/codex.nix
     ./programs/lofi.nix
     ./programs/obsidian-headless.nix
+    ./programs/pi-coding-agent.nix
     ./programs/zmx.nix
   ];
 }
