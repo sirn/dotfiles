@@ -1,7 +1,6 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 {
   programs.rex.enable = true;
-
-  services.rex.enable = !pkgs.stdenv.hostPlatform.isDarwin;
+  services.rex = lib.mkIf pkgs.stdenv.isLinux { enable = true; };
 }

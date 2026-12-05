@@ -39,6 +39,7 @@
     ./programs/nix-output-monitor.nix
     ./programs/qalculate.nix
     ./programs/repoman.nix
+    ./programs/rex.nix
     ./programs/ripgrep.nix
     ./programs/rsync.nix
     ./programs/sl.nix

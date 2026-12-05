@@ -12,7 +12,6 @@
     ./programs/imagemagick.nix
     ./programs/intellij.nix
     ./programs/mpv.nix
-    ./programs/rex.nix
     ./programs/sublime-text.nix
     ./programs/vivaldi.nix
     ./programs/yt-dlp.nix
