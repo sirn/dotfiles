@@ -2,7 +2,6 @@
   imports = [
     ./home/fonts.nix
     ./home/home.nix
-    ./home/nix.nix
 
     # programs
     ./programs/1password-cli.nix

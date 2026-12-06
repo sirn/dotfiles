@@ -32,6 +32,32 @@ let
     news.display = "silent";
   };
 
+  # Home Manager as a NixOS or nix-darwin module, for both system builders.
+  mkHomeManagerModule =
+    {
+      username,
+      homeDirectory,
+      extraHomeModules,
+    }:
+    { lib, pkgs, ... }:
+    let
+      hm-backup = pkgs.writeScriptBin "hm-backup" ''
+        #!${pkgs.runtimeShell}
+        mv "$1" "$1.backup.$(date +%s)"
+      '';
+    in
+    {
+      home-manager.useGlobalPkgs = false;
+      home-manager.useUserPackages = true;
+      home-manager.backupCommand = lib.getExe hm-backup;
+      home-manager.extraSpecialArgs = { inherit hmConfig; };
+      home-manager.users.${username}.imports = [
+        (mkHomeManagerBaseModule { inherit username homeDirectory; })
+      ]
+      ++ homeManagerModules
+      ++ extraHomeModules;
+    };
+
   mkHomeManager =
     {
       username,
@@ -50,7 +76,7 @@ let
     };
 in
 {
-  inherit homeManagerModules mkHomeManagerBaseModule;
+  inherit homeManagerModules mkHomeManagerModule;
 
   mkHomeManagerLinux =
     {

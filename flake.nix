@@ -18,6 +18,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    ## nix-darwin
+    ##
+
+    nix-darwin = {
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     ## Nix quality of life
     ##
 
@@ -168,6 +176,7 @@
         inherit (builders)
           modules
           mkNixOS
+          mkDarwin
           mkHomeManagerLinux
           mkHomeManagerDarwin
           mkMicroVM
@@ -199,6 +208,16 @@
             }
           ];
           extraHomeModules = [ ./home-manager/config/common.nix ];
+        };
+      };
+
+      darwinConfigurations = {
+        stub = builders.mkDarwin {
+          extraModules = [ ./darwin/config/common.nix ];
+          extraHomeModules = [
+            ./home-manager/config/common.nix
+            ./home-manager/config/common-darwin.nix
+          ];
         };
       };
 

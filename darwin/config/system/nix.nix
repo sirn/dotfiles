@@ -3,7 +3,11 @@ let
   caches = import ../../../lib/caches.nix;
 in
 {
-  nix.package = pkgs.nix;
+  nix.channel.enable = false;
+
+  nix.package = pkgs.nixVersions.latest;
+
+  nix.nixPath = [ "nixpkgs=${pkgs.path}" ];
 
   nix.settings = {
     experimental-features = [
@@ -12,5 +16,14 @@ in
     ];
     substituters = caches.substituters;
     trusted-public-keys = caches.trusted-public-keys;
+    trusted-users = [
+      "root"
+      "sirn"
+    ];
+  };
+
+  nix.gc = {
+    automatic = true;
+    options = "--delete-older-than 7d";
   };
 }

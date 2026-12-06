@@ -5,8 +5,7 @@
   nixpkgsConfig,
   stateVersion,
   mkMicroVM,
-  homeManagerModules,
-  mkHomeManagerBaseModule,
+  mkHomeManagerModule,
   modules,
 }:
 {
@@ -18,7 +17,6 @@
 }:
 let
   nixosConfig = modules.nixos.config;
-  hmConfig = modules.homeManager.config;
 in
 nixpkgs.lib.nixosSystem {
   inherit system;
@@ -45,26 +43,7 @@ nixpkgs.lib.nixosSystem {
 
     # Home Manager
     inputs.home-manager.nixosModules.home-manager
-    (
-      { lib, pkgs, ... }:
-      let
-        hm-backup = pkgs.writeScriptBin "hm-backup" ''
-          #!${pkgs.runtimeShell}
-          mv "$1" "$1.backup.$(date +%s)"
-        '';
-      in
-      {
-        home-manager.useGlobalPkgs = false;
-        home-manager.useUserPackages = true;
-        home-manager.backupCommand = lib.getExe hm-backup;
-        home-manager.extraSpecialArgs = { inherit hmConfig; };
-        home-manager.users.${username}.imports = [
-          (mkHomeManagerBaseModule { inherit username homeDirectory; })
-        ]
-        ++ homeManagerModules
-        ++ extraHomeModules;
-      }
-    )
+    (mkHomeManagerModule { inherit username homeDirectory extraHomeModules; })
   ]
   ++ extraModules;
 }

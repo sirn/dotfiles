@@ -33,6 +33,16 @@ let
       ;
   };
 
+  mkDarwin = import ./mk-darwin.nix {
+    inherit
+      inputs
+      overlays
+      nixpkgsConfig
+      modules
+      ;
+    inherit (hmBuilders) mkHomeManagerModule;
+  };
+
   mkNixOS = import ./mk-nixos.nix {
     inherit
       inputs
@@ -43,11 +53,11 @@ let
       mkMicroVM
       modules
       ;
-    inherit (hmBuilders) homeManagerModules mkHomeManagerBaseModule;
+    inherit (hmBuilders) mkHomeManagerModule;
   };
 in
 {
-  inherit mkMicroVM mkNixOS;
+  inherit mkMicroVM mkNixOS mkDarwin;
   inherit (hmBuilders) mkHomeManagerLinux mkHomeManagerDarwin;
 
   inherit modules;

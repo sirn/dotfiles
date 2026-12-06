@@ -26,6 +26,7 @@ let
     ) entries;
 in
 {
+  darwin = scan ../darwin;
   nixos = scan ../nixos;
   homeManager = scan ../home-manager;
 }
