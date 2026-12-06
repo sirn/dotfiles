@@ -64,9 +64,7 @@ func (s *ExportService) Export(format string, id string) (ExportResult, error) {
 
 ```ts
 type ProxySetting =
-  | { kind: "unset" }
-  | { kind: "disabled" }
-  | { kind: "url"; url: string };
+  { kind: "unset" } | { kind: "disabled" } | { kind: "url"; url: string };
 
 function proxyFromEnv(
   env: Record<string, string | null | undefined>,

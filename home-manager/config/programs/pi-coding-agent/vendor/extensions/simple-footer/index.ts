@@ -117,8 +117,7 @@ export default function (pi: ExtensionAPI) {
       // Cache the last rendered footer keyed by width + state signature
       // so repeated renders within the same turn skip recomputation.
       let renderCache:
-        | { sig: string; width: number; lines: string[] }
-        | undefined;
+        { sig: string; width: number; lines: string[] } | undefined;
       return {
         dispose() {
           unsubBranch();

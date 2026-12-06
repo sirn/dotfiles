@@ -26,12 +26,12 @@ Classical systems use coarse-grained workarounds (process restarts, container re
 #### 1. Revertible Effects (Temporal Dimension)
 
 - **Effect Context ($\partial\Gamma$)**: An effect context $\partial\Gamma \coloneqq \Gamma \times (\Gamma \to \Gamma)$ pairs current state $\gamma$ with an accumulator $\varphi$ (the composite of inverses).
-- **Twisted Composition ($\mathfrak{T}_\Gamma$)**: Inverses compose in reverse order: $$(f_1, g_1) \circ (f_2, g_2) \coloneqq (f_1 \circ f_2, g_2 \circ g_1)$$
+- **Twisted Composition ($\mathfrak{T}\_\Gamma$)**: Inverses compose in reverse order: $$(f_1, g_1) \circ (f_2, g_2) \coloneqq (f_1 \circ f_2, g_2 \circ g_1)$$
 - **Tracking & Recovery**:
   - $\operatorname{track}_\Gamma(f, g) \coloneqq (\gamma, \varphi) \mapsto (f(\gamma), \varphi \circ g)$
   - $\operatorname{recover}_\Gamma(\gamma, \varphi) \coloneqq (\varphi(\gamma), \operatorname{id}_\Gamma)$
   - **Soundness Invariant**: Applying the accumulated inverse recovers the prior state up to the paper's observational equivalence ($\simeq$). The inverse witness is an obligation on the component; the runtime does not verify it.
-- **Effect Functions ($\mathfrak{E}_\Gamma$)**: An effect function $e: \Gamma \to \Gamma \times (\Gamma \to \Gamma)$ returns its state-specific inverse alongside the modified state.
+- **Effect Functions ($\mathfrak{E}\_\Gamma$)**: An effect function $e: \Gamma \to \Gamma \times (\Gamma \to \Gamma)$ returns its state-specific inverse alongside the modified state.
 - **Effect Composition ($\diamond$)**: $$f \diamond g \coloneqq \gamma \mapsto \operatorname{let}\; (\delta, s) = g(\gamma) \;\operatorname{in}\; \operatorname{let}\; (\varepsilon, t) = f(\delta) \;\operatorname{in}\; (\varepsilon, s \circ t)$$
 - **Effect Independence**: Effects $e_1, e_2$ are independent when their generated transformation monoids $\mathfrak{M}(e_1)$ and $\mathfrak{M}(e_2)$ commute and neither disturbs the inverse yielded by the other. This allows withdrawing an effect from an interleaved execution without side-effect leaks.
 

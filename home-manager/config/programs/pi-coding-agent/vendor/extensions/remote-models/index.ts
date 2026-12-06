@@ -228,8 +228,7 @@ function filterInputModalities(
 ): ("text" | "image")[] {
   if (!modalities) return ["text"];
   const filtered = modalities.filter((m) => m === "text" || m === "image") as (
-    | "text"
-    | "image"
+    "text" | "image"
   )[];
   return filtered.length > 0 ? filtered : ["text"];
 }
@@ -248,11 +247,9 @@ function toProviderModel(
 ): ProviderModelConfig {
   const rawModel = apiModel as Record<string, unknown>;
   const piProvider = resolvePath(rawModel, config.piProviderField) as
-    | string
-    | undefined;
+    string | undefined;
   const piModelId = resolvePath(rawModel, config.piModelField) as
-    | string
-    | undefined;
+    string | undefined;
 
   const piModel =
     piProvider && piModelId

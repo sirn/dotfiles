@@ -706,11 +706,7 @@ export interface ExtractedCommand {
 }
 
 export type WrapperKind =
-  | "shell-c"
-  | "utility-operand"
-  | "env"
-  | "xargs"
-  | "docker-run";
+  "shell-c" | "utility-operand" | "env" | "xargs" | "docker-run";
 
 export interface WrapperRule {
   kind: WrapperKind;
