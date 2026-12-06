@@ -19,7 +19,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
+      # The default is the commit that triggered the run, which is stale
+      # when this job waited in the concurrency group for the other one.
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
 
       - uses: cachix/install-nix-action@v31
         with:
