@@ -31,6 +31,18 @@ jobs:
             experimental-features = nix-command flakes
             access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
 
+      # Unauthenticated api.github.com requests hit the per-IP rate limit on
+      # shared runners. Only netrc scopes credentials to a host; a curlrc
+      # header would also go to non-GitHub hosts.
+      - name: Authenticate curl for api.github.com
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf 'machine api.github.com login x-access-token password %s\n' \
+            "$GITHUB_TOKEN" > ~/.netrc
+          chmod 600 ~/.netrc
+          echo netrc > ~/.curlrc
+
       - name: Point NIX_PATH at the locked nixpkgs
         run: |
           nixpkgs=$(nix eval --raw --impure --expr \
