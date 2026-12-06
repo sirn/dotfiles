@@ -15,6 +15,12 @@
 
     llm-agents = inputs.llm-agents.packages.${final.stdenv.hostPlatform.system};
 
+    # test-quant-type-selection reads model metadata from Hugging Face, so a
+    # stale upstream snapshot fails the build wherever the sandbox is off.
+    llama-cpp = prev.llama-cpp.overrideAttrs (old: {
+      disabledTests = (old.disabledTests or [ ]) ++ [ "test-quant-type-selection" ];
+    });
+
     local = (import ./default.nix final prev inputs).${final.stdenv.hostPlatform.system};
   })
 ]
