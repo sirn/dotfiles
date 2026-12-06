@@ -16,19 +16,16 @@ concurrency:
 
 jobs:
   update:
-    runs-on: exe
+    runs-on: ubuntu-latest
     timeout-minutes: 60
-    # Alpine selects the runner's musl Node build, so actions/checkout runs.
-    container:
-      image: docker.io/library/alpine:3
-    env:
-      NIX_CONFIG: experimental-features = nix-command flakes
     steps:
-      - name: Install bash, git, and Nix
-        shell: sh
-        run: apk add --no-cache bash git nix
-
       - uses: actions/checkout@v5
+
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+            access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
 
       - name: Point NIX_PATH at the locked nixpkgs
         run: |
@@ -50,7 +47,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add flake.lock
           git commit --message "flake.lock: update llm-agents"
-          git push origin HEAD:main
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
+            git push origin HEAD:main
+          else
+            echo "Not on main, skipping push."
+          fi
 
       - name: Commit and push
         if: always()
@@ -63,4 +64,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add --all pkgs
           git commit --message "pkgs/*: periodic update"
-          git push origin HEAD:main
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
+            git push origin HEAD:main
+          else
+            echo "Not on main, skipping push."
+          fi
