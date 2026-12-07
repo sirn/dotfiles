@@ -31,6 +31,11 @@ in
     superpowers = "${pkgs.local.skill-superpowers}/skills";
   };
 
+  programs.git.ignores = [
+    ".superpowers/"
+    "docs/superpowers/"
+  ];
+
   agents.instructionText = lib.mkOrder 1200 (
     "\n"
     + lib.strings.trim ''
