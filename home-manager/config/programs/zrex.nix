@@ -1,3 +1,3 @@
-{ pkgs, ... }:
+{ ... }:
 
-{ home.packages = with pkgs; [ local.zrex ]; }
+{ programs.zrex.enable = true; }

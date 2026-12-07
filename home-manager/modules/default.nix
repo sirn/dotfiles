@@ -15,5 +15,6 @@
     ./programs/obsidian-headless.nix
     ./programs/pi-coding-agent.nix
     ./programs/zmx.nix
+    ./programs/zrex.nix
   ];
 }
