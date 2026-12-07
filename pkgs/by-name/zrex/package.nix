@@ -6,15 +6,15 @@
 
 rustPlatform.buildRustPackage rec {
   pname = "zrex";
-  version = "0.5.0";
+  version = "0.6.0";
 
   src = fetchgit {
     url = "https://github.com/sirn/zrex";
     rev = "refs/tags/v${version}";
-    hash = "sha256-4Vevb9QBuz3OB9lc25D44T93zoIBC7B+Hf68tiAUVko=";
+    hash = "sha256-ols08ivO06OdJ5E64gqMenlWm/m3BJrz8dcRtID0hT0=";
   };
 
-  cargoHash = "sha256-gVpD8JLi3me4KDq/oLl7CvEc+QJ4aEjTKPmEIercQwo=";
+  cargoHash = "sha256-+4t/c1l9drHrby+vL6DgWYUq9h7hkVqURLvJC4rjrHs=";
 
   meta = with lib; {
     description = "Command-line client for a Rex server";
