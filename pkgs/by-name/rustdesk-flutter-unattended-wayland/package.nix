@@ -42,10 +42,19 @@ rustdesk-flutter.overrideAttrs (
 
     # Prefer the host's setuid wrappers on NixOS; elsewhere sudo/su are found
     # through the inherited PATH. Store sudo/su binaries are not setuid.
-    extraWrapProgramArgs = ''
-      --prefix LD_LIBRARY_PATH : ${addDriverRunpath.driverLink}/lib \
-      --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath [ libglvnd ]} \
-      --prefix PATH : /run/wrappers/bin:${
+    extraWrapProgramArgs = [
+      "--prefix"
+      "LD_LIBRARY_PATH"
+      ":"
+      "${addDriverRunpath.driverLink}/lib"
+      "--prefix"
+      "LD_LIBRARY_PATH"
+      ":"
+      (lib.makeLibraryPath [ libglvnd ])
+      "--prefix"
+      "PATH"
+      ":"
+      "/run/wrappers/bin:${
         lib.makeBinPath [
           systemd
           procps
@@ -60,8 +69,8 @@ rustdesk-flutter.overrideAttrs (
           xdg-utils
           xdg-user-dirs
         ]
-      }
-    '';
+      }"
+    ];
 
     doInstallCheck = true;
     installCheckPhase = ''
