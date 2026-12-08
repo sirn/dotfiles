@@ -21,7 +21,7 @@
     # Services
     ../services/flatpak.nix
     ../services/geoclue2.nix
-    ../services/greetd.nix
+    ../services/greetd/noctalia-greeter.nix
     ../services/node-exporter.nix
     ../services/podman.nix
     ../services/upower.nix

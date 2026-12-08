@@ -17,8 +17,9 @@ let
   '';
 in
 {
+  imports = [ ./base.nix ];
+
   services.greetd = {
-    enable = true;
     settings = {
       default_session = {
         command = "${lib.getExe config.programs.sway.package} --config ${regreetSwayCfg}";
