@@ -395,26 +395,6 @@
         "type": "github"
       }
     },
-    "noctalia": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs-unstable"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796528724,
-        "narHash": "sha256-WhB+MZs+ypNqT3wVREYu6eMafzsnxRntEtXUnBs3Gng=",
-        "owner": "noctalia-dev",
-        "repo": "noctalia-shell",
-        "rev": "8ec4e50f1adb1bfbe5990eb04b4a2244bafd128a",
-        "type": "github"
-      },
-      "original": {
-        "owner": "noctalia-dev",
-        "repo": "noctalia-shell",
-        "type": "github"
-      }
-    },
     "nur": {
       "inputs": {
         "flake-parts": [
@@ -472,7 +452,6 @@
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "nixvirt": "nixvirt",
-        "noctalia": "noctalia",
         "nur": "nur",
         "rex": "rex",
         "sops-nix": "sops-nix",

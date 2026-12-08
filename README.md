@@ -202,7 +202,7 @@ Themes in `home-manager/config/home/colors/` define 16 ANSI colors, a background
 
 ### Binary Caches
 
-Public binary caches (`cache.nixos.org`, `numtide`, `noctalia`, `microvm`) are defined in `lib/caches.nix` and configured declaratively:
+Public binary caches (`cache.nixos.org`, `numtide`, `microvm`) are defined in `lib/caches.nix` and configured declaratively:
 
 - NixOS hosts via `nix.settings` in `nixos/config/system/nix.nix`.
 - nix-darwin hosts via `nix.settings` in `darwin/config/system/nix.nix`, which also trusts the user.

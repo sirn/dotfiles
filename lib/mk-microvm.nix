@@ -5,7 +5,6 @@
   sops-nix,
   niri,
   nix-index-database,
-  noctalia,
   rex,
   overlays,
   stateVersion,
@@ -91,7 +90,6 @@ in
             direnv-op.homeModules.default
             niri.homeModules.niri
             nix-index-database.homeModules.nix-index
-            noctalia.homeModules.default
             rex.homeManagerModules.default
             sops-nix.homeManagerModules.sops
             ../home-manager/modules

@@ -16,7 +16,6 @@ let
       sops-nix
       niri
       nix-index-database
-      noctalia
       rex
       ;
     inherit overlays stateVersion modules;
