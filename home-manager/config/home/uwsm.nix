@@ -8,7 +8,7 @@
 let
   swaycfg = config.wayland.windowManager.sway;
 
-  niricfg = config.programs.niri;
+  niricfg = config.wayland.windowManager.niri;
 
   fuzzelcfg = config.programs.fuzzel;
 
@@ -59,7 +59,7 @@ in
     };
   };
 
-  programs.niri = lib.mkIf niricfg.enable {
+  wayland.windowManager.niri = lib.mkIf niricfg.enable {
     systemd = {
       enable = lib.mkForce false;
     };

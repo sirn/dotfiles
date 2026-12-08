@@ -1,5 +1,3 @@
-{ lib, ... }:
-
 {
   imports = [
     ../../programs/niri.nix
@@ -12,7 +10,4 @@
     ../../services/kwallet.nix
     ../../services/udiskie.nix
   ];
-
-  # niri-flake is enabling gnome-keyring by default but gnome-keyring is gross.
-  services.gnome-keyring.enable = lib.mkForce false;
 }

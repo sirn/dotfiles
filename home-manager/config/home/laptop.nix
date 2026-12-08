@@ -10,7 +10,7 @@ let
 
   swayidlecfg = config.services.swayidle;
 
-  niricfg = config.programs.niri;
+  niricfg = config.wayland.windowManager.niri;
 
   noctaliaCfg = config.programs.noctalia;
 
@@ -61,17 +61,17 @@ in
     '';
   };
 
-  programs.niri = lib.mkIf niricfg.enable {
+  wayland.windowManager.niri = lib.mkIf niricfg.enable {
     settings = {
       switch-events = {
-        "lid-open".action.spawn = [
+        "lid-open".spawn = [
           "${lib.getExe niricfg.package}"
           "msg"
           "output"
           "eDP-1"
           "on"
         ];
-        "lid-close".action.spawn = [
+        "lid-close".spawn = [
           "${lib.getExe niricfg.package}"
           "msg"
           "output"

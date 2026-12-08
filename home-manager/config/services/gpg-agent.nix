@@ -11,7 +11,7 @@ let
   gpgcfg = config.programs.gpg;
 
   swaycfg = config.wayland.windowManager.sway;
-  niricfg = config.programs.niri;
+  niricfg = config.wayland.windowManager.niri;
 
   hasGui = swaycfg.enable || niricfg.enable;
 in

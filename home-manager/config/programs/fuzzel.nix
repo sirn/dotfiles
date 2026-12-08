@@ -10,7 +10,7 @@ let
 
   swaycfg = config.wayland.windowManager.sway;
 
-  niricfg = config.programs.niri;
+  niricfg = config.wayland.windowManager.niri;
 in
 {
   programs.fuzzel = {
@@ -44,10 +44,10 @@ in
     };
   };
 
-  programs.niri = lib.mkIf (cfg.enable && niricfg.enable) {
+  wayland.windowManager.niri = lib.mkIf (cfg.enable && niricfg.enable) {
     settings = {
       binds = {
-        "Mod+d".action.spawn = [ "${lib.getExe cfg.package}" ];
+        "Mod+d".spawn = [ "${lib.getExe cfg.package}" ];
       };
     };
   };

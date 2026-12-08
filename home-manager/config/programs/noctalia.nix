@@ -5,7 +5,7 @@ let
 
   swaycfg = config.wayland.windowManager.sway;
 
-  niricfg = config.programs.niri;
+  niricfg = config.wayland.windowManager.niri;
 
   noctaliaShell = lib.getExe noctaliaCfg.package;
 
@@ -178,24 +178,20 @@ in
     };
   };
 
-  programs.niri = lib.mkIf (noctaliaCfg.enable && niricfg.enable) {
+  wayland.windowManager.niri = lib.mkIf (noctaliaCfg.enable && niricfg.enable) {
     settings = {
-      spawn-at-startup = lib.mkAfter [ { argv = [ noctaliaShell ]; } ];
-
-      window-rules = lib.mkBefore [
+      _children = lib.mkBefore [
         {
-          clip-to-geometry = true;
-          geometry-corner-radius = {
-            bottom-left = radiusSize;
-            bottom-right = radiusSize;
-            top-left = radiusSize;
-            top-right = radiusSize;
+          window-rule = {
+            clip-to-geometry = true;
+            geometry-corner-radius = radiusSize;
           };
         }
+        { spawn-at-startup = [ noctaliaShell ]; }
       ];
 
       binds = {
-        "Mod+d".action.spawn = [
+        "Mod+d".spawn = [
           "${noctaliaShell}"
           "msg"
           "panel-toggle"

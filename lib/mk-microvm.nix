@@ -3,7 +3,6 @@
   home-manager,
   direnv-op,
   sops-nix,
-  niri,
   nix-index-database,
   rex,
   overlays,
@@ -88,7 +87,6 @@ in
         home-manager.users.${hmUsername} = {
           imports = [
             direnv-op.homeModules.default
-            niri.homeModules.niri
             nix-index-database.homeModules.nix-index
             rex.homeManagerModules.default
             sops-nix.homeManagerModules.sops

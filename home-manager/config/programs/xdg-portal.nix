@@ -8,7 +8,7 @@
 let
   swaycfg = config.wayland.windowManager.sway;
 
-  niricfg = config.programs.niri;
+  niricfg = config.wayland.windowManager.niri;
 in
 {
   home.packages = with pkgs; [

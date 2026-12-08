@@ -10,7 +10,7 @@ let
 
   swaycfg = config.wayland.windowManager.sway;
 
-  niricfg = config.programs.niri;
+  niricfg = config.wayland.windowManager.niri;
 in
 {
   programs.waybar = {
@@ -133,9 +133,9 @@ in
     };
   };
 
-  programs.niri.settings = lib.mkIf (cfg.enable && niricfg.enable) {
+  wayland.windowManager.niri.settings = lib.mkIf (cfg.enable && niricfg.enable) {
     binds = {
-      "Mod+Shift+B".action.spawn = [
+      "Mod+Shift+B".spawn = [
         "sh"
         "-c"
         "pkill -SIGUSR1 waybar"

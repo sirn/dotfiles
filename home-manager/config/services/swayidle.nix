@@ -10,7 +10,7 @@ let
 
   swaycfg = config.wayland.windowManager.sway;
 
-  niricfg = config.programs.niri;
+  niricfg = config.wayland.windowManager.niri;
 
   swaymsgBin = "${swaycfg.package}/bin/swaymsg";
 
@@ -73,10 +73,10 @@ in
     };
   };
 
-  programs.niri = lib.mkIf (cfg.enable && niricfg.enable) {
+  wayland.windowManager.niri = lib.mkIf (cfg.enable && niricfg.enable) {
     settings = {
       binds = {
-        "Mod+Alt+L".action.spawn = [
+        "Mod+Alt+L".spawn = [
           loginctlBin
           "lock-session"
         ];

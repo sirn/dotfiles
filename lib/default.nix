@@ -14,7 +14,6 @@ let
       home-manager
       direnv-op
       sops-nix
-      niri
       nix-index-database
       rex
       ;

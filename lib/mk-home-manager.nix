@@ -12,7 +12,6 @@ let
   homeManagerModules = [
     # Home Manager modules
     inputs.direnv-op.homeModules.default
-    inputs.niri.homeModules.niri
     inputs.nix-index-database.homeModules.nix-index
     inputs.rex.homeManagerModules.default
     inputs.sops-nix.homeManagerModules.sops

@@ -12,7 +12,7 @@ let
 
   swaycfg = config.wayland.windowManager.sway;
 
-  niricfg = config.programs.niri;
+  niricfg = config.wayland.windowManager.niri;
 
   # Emacs font size: use 1.33x on Linux for better readability (16 vs 12)
   emacsFontSize =

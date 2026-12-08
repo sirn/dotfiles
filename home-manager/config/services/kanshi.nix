@@ -7,7 +7,7 @@ let
 
   swaycfg = config.wayland.windowManager.sway;
 
-  niricfg = config.programs.niri;
+  niricfg = config.wayland.windowManager.niri;
 in
 {
   services.kanshi = {
@@ -79,10 +79,10 @@ in
     };
   };
 
-  programs.niri = lib.mkIf (cfg.enable && niricfg.enable) {
+  wayland.windowManager.niri = lib.mkIf (cfg.enable && niricfg.enable) {
     settings = {
       binds = {
-        "Mod+Alt+F10".action.spawn = [
+        "Mod+Alt+F10".spawn = [
           "${lib.getExe' cfg.package "kanshictl"}"
           "reload"
         ];

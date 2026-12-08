@@ -16,16 +16,13 @@
 
   # We use different geometry settings between bare settings and shell.
   # Since we can't easily redefine window-rules, this is set here instead.
-  programs.niri = {
+  wayland.windowManager.niri = {
     settings = {
-      window-rules = lib.mkBefore [
+      _children = lib.mkBefore [
         {
-          clip-to-geometry = true;
-          geometry-corner-radius = {
-            bottom-left = 4.0;
-            bottom-right = 4.0;
-            top-left = 4.0;
-            top-right = 4.0;
+          window-rule = {
+            clip-to-geometry = true;
+            geometry-corner-radius = 4.0;
           };
         }
       ];
