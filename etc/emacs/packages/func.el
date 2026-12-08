@@ -1,3 +1,5 @@
+;; -*- lexical-binding: t; no-native-compile: t -*-
+
 (defun sort-words (reverse beg end)
   "Sort words in region alphabetically, in REVERSE if negative.
     Prefixed with negative \\[universal-argument], sorts in reverse.

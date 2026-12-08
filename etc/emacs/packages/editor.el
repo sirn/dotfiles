@@ -538,19 +538,6 @@ the same ESC [ prefix while a query is in flight.")
   :hook (after-init . corfu-prescient-mode))
 
 
-;; Corfu support in terminal
-(use-package corfu-terminal
-  :after corfu
-
-  :preface
-  (eval-when-compile
-    (declare-function corfu-terminal-mode nil))
-
-  :init
-  (unless (display-graphic-p)
-    (corfu-terminal-mode +1)))
-
-
 ;; --------------------------------------------------------------------------
 ;;; Autoformatting
 

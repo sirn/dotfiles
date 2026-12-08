@@ -108,6 +108,7 @@ let
 
   earlyInitEl = pkgs.writeText "early-init.el" (
     ''
+      ;; -*- lexical-binding: t; no-native-compile: t -*-
       (setq inhibit-startup-screen t)
       (defvar gemacs-nix-config-directory user-emacs-directory)
 
@@ -129,7 +130,13 @@ let
     ''
   );
 
-  afterInitExtraEl = pkgs.writeText "after-init-extra.el" cfg.afterInitExtra;
+  afterInitExtraEl = pkgs.writeText "after-init-extra.el" (
+    ''
+      ;; -*- lexical-binding: t; no-native-compile: t -*-
+
+    ''
+    + cfg.afterInitExtra
+  );
 
   emacsConfigDir = pkgs.runCommand "emacs-config" { } (
     ''
@@ -220,7 +227,6 @@ in
         consult
         corfu
         corfu-prescient
-        corfu-terminal
         doom-modeline
         dtrt-indent
         eat
