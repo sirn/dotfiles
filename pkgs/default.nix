@@ -66,11 +66,9 @@ let
     # Flutter 3.29 toolchain.
     libdrmtap = final.unstable.callPackage ./by-name/libdrmtap/package.nix { };
 
-    rustdesk-flutter = final.unstable.callPackage ./by-name/rustdesk-flutter/package.nix { };
-
     rustdesk-flutter-unattended-wayland =
       final.unstable.callPackage ./by-name/rustdesk-flutter-unattended-wayland/package.nix
-        { inherit libdrmtap rustdesk-flutter; };
+        { inherit libdrmtap; };
   };
 in
 {
