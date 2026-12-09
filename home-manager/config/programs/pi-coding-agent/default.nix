@@ -52,7 +52,7 @@ in
       + lib.strings.trim ''
         ## Harness Constraints
 
-        - `~/.pi` is managed by Nix. Do not edit files under `~/.pi` directly.
+        - `~/.pi` is managed by Nix. Do not edit files under `~/.pi` directly because rebuilds overwrite manual changes and cause configuration drift. Edit the Nix source instead.
       '';
   };
 

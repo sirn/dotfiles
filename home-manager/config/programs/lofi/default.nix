@@ -58,9 +58,9 @@ in
       + lib.strings.trim ''
         ## Code Mode
 
-        - Batch work into as few `exec` calls as possible by combining multiple `lofi.*` calls (`read`, `grep`, `find`, `ls`, `edit`, `write`, `patch`, `bash`) in one script.
-        - Filter and transform results in JavaScript before returning, and start a new `exec` call only when the next step depends on returned output.
-        - Pass unrelated shell commands as separate `lofi.bash` calls in the same `exec` script instead of chaining them in one shell string.
+        - Batch work into as few `exec` calls as possible by combining multiple `lofi.*` calls (`read`, `grep`, `find`, `ls`, `edit`, `write`, `patch`, `bash`) in one script to cut tool-call round trips and latency.
+        - Filter and transform results in JavaScript before returning so raw data does not bloat the context. Start a new `exec` call only when the next step depends on returned output.
+        - Pass unrelated shell commands as separate `lofi.bash` calls in the same `exec` script instead of chaining them in one shell string so each command matches policy rules cleanly.
       '';
 
     policy.rules = policyFromPermissions;

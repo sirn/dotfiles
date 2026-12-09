@@ -50,10 +50,10 @@ let
 
     ## Safety
 
-    - Treat workspace deletion as destructive; ask before running `repoman workspace delete` unless the user explicitly requested it.
-    - Do not run `repoman pull-all` if unrelated repositories may be modified unless the user asked for a batch update.
-    - Stay inside the current project or workspace (for `${config.home.homeDirectory}/Dev/workspace/<name>/...`, treat `${config.home.homeDirectory}/Dev/workspace/<name>` as the boundary) unless the user explicitly asks otherwise.
-    - When you only need to locate a repository or workspace, prefer read-only commands: `repoman list`, `repoman find <name>`, and `repoman workspace list`.
+    - Treat workspace deletion as destructive because it removes workspace files and links that can be hard to recover. Ask before running `repoman workspace delete` unless the user explicitly requested it.
+    - Do not run `repoman pull-all` unless the user asks for a batch update, because it pulls across unrelated repositories and can introduce changes outside the current task.
+    - Stay inside the current project or workspace (for `${config.home.homeDirectory}/Dev/workspace/<name>/...`, treat `${config.home.homeDirectory}/Dev/workspace/<name>` as the boundary) unless the user explicitly asks otherwise, so edits and searches do not affect unrelated projects.
+    - When you only need to locate a repository or workspace, prefer read-only commands (`repoman list`, `repoman find <name>`, and `repoman workspace list`) so you do not trigger network calls or modify local state.
   '';
 
   repomanInstructionText = lib.strings.trim ''
