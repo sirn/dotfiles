@@ -11,18 +11,18 @@ Create a handoff summary to transfer the current session context seamlessly to a
 
 - Review conversation history to identify active tasks.
 - Note the current working directory, project context, and any running processes/servers.
-- List uncommitted modified files using `jj diff -s`.
-- Capture user preferences, constraints, instructions, and recent debugging state (errors or failures).
+- List uncommitted modified files using `jj diff -s` so the next session knows what working-copy state already exists before making edits.
+- Capture user preferences, constraints, instructions, and recent debugging state (errors or failures) so the next session does not repeat rejected approaches or lose established constraints.
 
 ### Step 2 - Identify Command Patterns and Skills
 
-- Record project-specific commands (build, test, lint, etc.) and custom scripts/aliases.
-- Note custom agent skills used during the session (e.g., `jujutsu`, `clickup`, `context7`).
+- Record project-specific commands (build, test, lint, etc.) and custom scripts/aliases so the next agent does not waste time rediscovering the toolchain.
+- Note custom agent skills used during the session (e.g., `jujutsu`, `clickup`, `context7`) because the next session starts without loaded skills and needs to know which references apply.
 
 ### Step 3 - Determine Remaining Work
 
 - List incomplete tasks, TODOs, and next steps or planned actions.
-- Identify specific files the next agent should read first and note any blockers/issues.
+- Identify specific files the next agent should read first and note any blockers/issues to avoid redundant codebase exploration.
 
 ## Output Format
 
@@ -43,8 +43,8 @@ The handoff file should follow this structure:
 
 ## Files to Read First
 
-- `<path/to/file1>` - <why it's relevant>
-- `<path/to/file2>` - <why it's relevant>
+- `<path/to/file1>` - <why it is relevant>
+- `<path/to/file2>` - <why it is relevant>
 
 ## Key Context & Decisions
 
@@ -58,10 +58,10 @@ The handoff file should follow this structure:
 
 ## Command Patterns & Skills Used
 
-- `<command>` - <what it's for>
+- `<command>` - <what it is for>
 - `<skill-name>` - <custom skills the next agent should be aware of>
 
-## What's Left to Do
+## What Is Left to Do
 
 - [ ] <Incomplete task 1>
 - [ ] <Incomplete task 2>
@@ -80,7 +80,6 @@ Write to `HANDOFF.md` in the current working directory unless the user specifies
 
 Guidelines:
 
-- Check if the handoff file already exists before writing.
-- If updating, preserve existing content and add a new section with the current timestamp.
+- If the handoff file already exists, append a new timestamped section instead of overwriting it so prior session history stays intact.
 - Keep summaries concise while ensuring enough context remains for a seamless handoff.
-- Never include sensitive information (e.g., passwords, API keys, or tokens).
+- Never include sensitive information (e.g., passwords, API keys, or tokens) because handoff files live on disk and may be committed or shared.

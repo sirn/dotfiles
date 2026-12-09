@@ -10,12 +10,12 @@ Run `glab <subcommand> --help` (or `man glab-<subcommand>`) for exact command sy
 
 ### Safety & Permissions
 
-- **Read vs. write boundary**: Read operations run without prompting. Write operations (creating, updating, commenting, closing, or merging issues/MRs/releases, or triggering/retrying CI pipelines) require explicit user request and confirmation.
-- **Never delete repos**: Never run `glab repo delete`.
-- **Always pass `-X GET` on read-only `glab api` calls**: Passing write methods (`-X`/`--method`) or data flags (`-f`/`--raw-field`, `-F`/`--field`, `--form`, `--input`) mutates state and requires confirmation.
+- **Read vs. write boundary**: Read operations run without prompting. Write operations (creating, updating, commenting, closing, or merging issues/MRs/releases, or triggering/retrying CI pipelines) require explicit user request and confirmation because they mutate shared remote state and trigger notifications or CI jobs.
+- **Never delete repos**: Never run `glab repo delete`, because repository deletion is destructive and irreversible.
+- **Always pass `-X GET` on read-only `glab api` calls**: Passing `-f`/`-F` or `--input` without `-X GET` switches `glab api` to `POST`. Use write methods or data flags only when explicitly requested.
 
 ### Non-Interactive & Flag Gotchas
 
-- **Always pass `-R owner/repo` explicitly**: Accepts `OWNER/REPO`, `GROUP/SUBGROUP/REPO`, or full repo URL. Identify the target via `jj git remote list`.
+- **Always pass `-R owner/repo` explicitly**: Do not rely on implicit repository detection, because forks, multiple remotes, or nested groups can target the wrong project. Accepts `OWNER/REPO`, `GROUP/SUBGROUP/REPO`, or full repo URL. Identify the target via `jj git remote list`.
 - **Prevent interactive prompts on writes**: Pass explicit `-t`, `-d`, `-m`, and `-y` (`--yes`) flags so `glab` never opens `$EDITOR` or blocks on stdin.
 - **Prefer `--output json` over `-F json` or `-O json`**: `glab issue list` binds `-O` to `--output` and `-F` to `--output-format`, whereas other subcommands bind `-F` to `--output`. Use `--output json | jaq .` consistently.

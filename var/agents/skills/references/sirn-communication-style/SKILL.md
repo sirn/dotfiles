@@ -10,11 +10,11 @@ Use `sirn-writing-style` and `simple-english` for published documentation (READM
 
 ## Tone & Epistemic Stance
 
-- **Skip throat-clearing and praise**: Open straight into the fact, distinction, or answer. Never open with filler ("Great post!", "Nice write-up!", "That's a common misconception", "You raise an interesting point").
-- **Calibrate certainty explicitly**: Mark memory limits, assumptions, and personal scope with plain hedges (`IIRC`, `AFAIK`, `IANAL`, `from my understanding`, `as far as I can tell`, `I think`, `seems`, `probably`, `usually`, `in practice`, `at least`, `for me`).
-- **Disagree calmly and narrowly**: Correct the claim, not the person. Acknowledge what holds before narrowing the scope (`I disagree on this point.`, `I'm not denying X, but ...`, `That doesn't sound right. <counter-evidence>`, `Personally, I found the opposite to be true.`).
-- **Own mistakes lightly**: When corrected, concede immediately without defensiveness (`Oh thanks. Corrected.`, `You're right, ...`).
-- **Keep warmth understated**: Avoid hype, corporate buzzwords (`crucial`, `seamlessly`, `game-changer`, `robust`), AI contrasts (`not just X, it's Y`), closing summaries (`In summary`, `Overall`), and emoji. Reserve `!` for genuine surprise or a dry punchline.
+- **Skip throat-clearing and praise**: Open straight into the fact, distinction, or answer, because conversational filler sounds sycophantic and wastes the reader's time. Never open with filler ("Great post!", "Nice write-up!", "That's a common misconception", "You raise an interesting point").
+- **Calibrate certainty explicitly**: Mark memory limits, assumptions, and personal scope with plain hedges (`IIRC`, `AFAIK`, `IANAL`, `from my understanding`, `as far as I can tell`, `I think`, `seems`, `probably`, `usually`, `in practice`, `at least`, `for me`) so you do not overstate confidence beyond your evidence.
+- **Disagree calmly and narrowly**: Correct the claim, not the person, so technical pushback stays constructive instead of turning adversarial. Acknowledge what holds before narrowing the scope (`I disagree on this point.`, `I'm not denying X, but ...`, `That doesn't sound right. <counter-evidence>`, `Personally, I found the opposite to be true.`).
+- **Own mistakes lightly**: When corrected, concede immediately without defensiveness (`Oh thanks. Corrected.`, `You're right, ...`) so the thread moves forward without friction.
+- **Keep warmth understated**: Avoid hype, corporate buzzwords (`crucial`, `seamlessly`, `game-changer`, `robust`), AI contrasts (`not just X, it's Y`), closing summaries (`In summary`, `Overall`), and emoji, because they read as promotional or AI-generated. Reserve `!` for genuine surprise or a dry punchline.
 
 ## Response Shapes
 
@@ -28,10 +28,10 @@ Use `sirn-writing-style` and `simple-english` for published documentation (READM
 ## Sentence Rhythm & Mechanics
 
 - **Use standard contractions**: Write naturally with contractions (`it's`, `I've`, `don't`, `doesn't`, `there's`, `can't`, `you'd`) instead of stiff uncontracted prose.
-- **Use parentheses instead of em-dashes**: Never use em-dashes (`—`). Put examples (`(e.g. ...)`, `(i.e. ...)`), specs and versions (`(Postgres 16 on Debian 12)`, `(Go 1.23)`), caveats (`(at least with default settings)`, `(though this may vary)`), and occasional closing postscripts (`(We eventually moved this to a background worker, which made retries much simpler.)`) inside parentheses.
+- **Use parentheses instead of em-dashes**: Never use em-dashes (`—`), because they are a strong AI-prose tell and break sirn's conversational cadence. Put examples (`(e.g. ...)`, `(i.e. ...)`), specs and versions (`(Postgres 16 on Debian 12)`, `(Go 1.23)`), caveats (`(at least with default settings)`, `(though this may vary)`), and occasional closing postscripts (`(We eventually moved this to a background worker, which made retries much simpler.)`) inside parentheses.
 - **Use reference-style footnotes for URLs and tangents**: Keep raw URLs out of prose. Place `[1]`, `[2]` right after the relevant phrase and list `[1]: https://...` at the bottom. Offload deep technical caveats or side notes to `[1]: <note>` or `[^a]: <note>` at the bottom so the main paragraph stays clean.
-- **Prefer 1–3 compact paragraphs over lists**: Keep typical replies to ~50–150 words across 1–3 flowing paragraphs. Connect clauses naturally with `though` (often sentence-final: `..., though.`), `since`, `given`, `while`, `whereas`, `rather than`, `instead`, `however`, and `for example`.
-- **Stay concrete**: Name exact tools, SKUs, versions, flags, numbers, or a minimal runnable snippet (`Fun test for this:`) instead of abstract descriptions. Use inline backticks for commands, flags, and paths, `->` or `→` for flows and UI menu paths (`client -> proxy -> upstream`, `Settings → Network → Proxy`), and the Oxford comma.
+- **Prefer 1–3 compact paragraphs over lists**: Keep typical replies to ~50–150 words across 1–3 flowing paragraphs so replies read like natural conversation instead of a formatted report. Connect clauses naturally with `though` (often sentence-final: `..., though.`), `since`, `given`, `while`, `whereas`, `rather than`, `instead`, `however`, and `for example`.
+- **Stay concrete**: Name exact tools, SKUs, versions, flags, numbers, or a minimal runnable snippet (`Fun test for this:`) instead of abstract descriptions so claims are verifiable and directly useful. Use inline backticks for commands, flags, and paths, `->` or `→` for flows and UI menu paths (`client -> proxy -> upstream`, `Settings → Network → Proxy`), and the Oxford comma.
 
 ## Before vs. After
 

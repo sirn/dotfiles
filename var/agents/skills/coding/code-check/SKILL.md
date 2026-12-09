@@ -3,7 +3,7 @@ name: code-check
 description: Detect and run project test, lint, and format commands; diagnose and fix failures when requested. Use when asked to run tests, lint, format, check, verify, or fix failing tests/lint/format/check commands.
 ---
 
-Run project checks (tests, lint, formatting); diagnose and fix failures with minimal targeted changes when requested.
+Run project checks (tests, lint, formatting). Diagnose and fix failures with minimal targeted changes when requested.
 
 ## Modes
 
@@ -16,11 +16,11 @@ Run project checks (tests, lint, formatting); diagnose and fix failures with min
 
 - For code changes: `jj diff -s` lists changed files; `jj diff -- path` restricts scope.
 - Focus on user-specified files, commands, or failures.
-- Read any provided failure output fully before editing.
+- Read any provided failure output fully before editing because partial reads miss earlier cascading errors or the real root cause.
 
 ### Step 2 - Detect Command
 
-Detect test, lint, and format commands in this order (single shared list, not duplicated per kind):
+Detect test, lint, and format commands in this order because project instructions and task runners encode project-specific flags and environment setup that generic defaults miss (single shared list, not duplicated per kind):
 
 1. **Project instructions**: `README.md`, `CONTRIBUTING.md`, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `CODEX.md`.
 2. **Task runners**: `Makefile`, `justfile`, `Taskfile.yml`.
@@ -52,18 +52,18 @@ Detect test, lint, and format commands in this order (single shared list, not du
 
 ### Step 3 - Run Checks
 
-- Default to check-only; do not edit unless asked to fix or apply formatting.
-- Prefer the most specific command covering the requested files or changes.
-- Use bounded timeouts; avoid watch modes.
+- Default to check-only and do not edit unless asked to fix or format, because callers often run checks to inspect state before deciding on edits.
+- Prefer the most specific command covering the requested files or changes to keep runs fast and failure output focused.
+- Use bounded timeouts and avoid watch modes because unbounded or watching commands hang non-interactive sessions.
 
 ### Step 4 - Diagnose and Fix (Fix Mode Only)
 
-- Prefer the exact failing command from the user or project output.
-- Diagnose the root cause before editing.
+- Prefer the exact failing command from the user or project output so you reproduce the same failure and environment.
+- Diagnose the root cause before editing because symptom-level patches often mask the real bug or introduce regressions.
 
 Apply a researcher lens to identify the root cause of the failure ({error output}):
 
-- Prefer official documentation over blog posts.
+- Prefer official documentation over blog posts because official docs match actual version behavior and avoid stale advice.
 - Cite sources with URLs.
 - Separate confirmed facts from plausible interpretations.
 - Note version requirements.
@@ -73,8 +73,8 @@ Classify the failure as one of: product-code bug, test bug, environment issue, s
 
 Then, apply a worker lens to fix {root cause} in {file}:
 
-- Read files before editing; keep diffs minimal and idiomatic; preserve public behavior; verify with the narrowest meaningful command.
-- Do not weaken assertions, skip tests, or broaden ignores unless explicitly approved with sound rationale.
+- Read files before editing, keep diffs minimal and idiomatic, preserve public behavior, and verify with the narrowest meaningful command.
+- Do not weaken assertions, skip tests, or broaden ignores unless explicitly approved with sound rationale, because silencing a check hides real regressions.
 
 ### Step 5 - Verify
 
@@ -94,10 +94,6 @@ Report to the user:
 
 ## Guardrails
 
-- Run-only by default; do not edit unless asked to fix or apply formatting.
-- Do not weaken assertions, skip tests, or broaden ignores to make failures pass.
-- Use the exact failing command from the user or project output when available.
-- Avoid watch modes; use bounded timeouts.
-- Prefer the most specific command covering the requested scope.
-- If a fix fails twice, stop, analyze the root cause, and ask for guidance.
-- For runtime/production errors not surfaced by a check command, use `systematic-debugging`.
+- Follow the check-only default, specific command selection, bounded timeouts, exact-command reproduction, and no-weakening rules in Steps 3 and 4.
+- If a fix fails twice, stop, analyze the root cause, and ask for guidance because repeated retries indicate a wrong mental model.
+- For runtime/production errors not surfaced by a check command, use `systematic-debugging` because check commands only verify static or test expectations.

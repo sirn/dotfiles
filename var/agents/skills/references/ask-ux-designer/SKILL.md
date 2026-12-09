@@ -14,7 +14,7 @@ Load [references/designer-roster.md](references/designer-roster.md) to select th
 
 ### 1. Check Local Designer Skills First
 
-Before querying the web, check whether an already-installed skill covers part of the question:
+Before querying the web, check whether an already-installed skill covers part of the question so you reuse curated local guidance before spending search calls:
 
 | Topic | Local Skill |
 | --- | --- |
@@ -23,7 +23,7 @@ Before querying the web, check whether an already-installed skill covers part of
 | Apple fluid motion, springs, translucency, HIG craft | `apple-design` |
 | Visual direction, audits, anti-slop rules, layout invariants | `impeccable`, `slopstrap-anti-slop`, `web-design`, `modern-web-guidance` |
 
-Always run fresh public-post searches when the user asks for recent posts, citations, viewpoints beyond local skills, or broader UX practitioner consensus.
+Always run fresh public-post searches when the user asks for recent posts, citations, viewpoints beyond local skills, or broader UX practitioner consensus, because local skills are static summaries without live URLs.
 
 ### 2. Select 2 to 4 Practitioners by Domain
 
@@ -38,19 +38,18 @@ Pick practitioners from [references/designer-roster.md](references/designer-rost
 
 Use whatever web search and content-fetching tools your runtime provides (for example, built-in web search with domain filters, `site:<domain>` queries, or `exa`).
 
-- Scope queries to the verified domains in [references/designer-roster.md](references/designer-roster.md) rather than searching the open web indiscriminately.
+- Scope queries to the verified domains in [references/designer-roster.md](references/designer-roster.md) and ignore generic SEO listicles or content farms, because open-web results repackage advice without original research, measurements, or context.
 - Do not query `x.com` directly, because search tools and extractors commonly block `x.com` or return empty results. For practitioners who post heavily on X (such as Diego Haz), search their public cross-posted feeds and code artifacts on `linkedin.com`, `threads.com`, `bsky.app`, `codepen.io`, `ariakit.com`, `preview.ariakit.com`, and `github.com`.
 - Fan out queries by domain group when a question spans multiple areas:
   - Motion and interaction craft: search `emilkowal.ski`, `rauno.me`, `interfaces.rauno.me`, `jakub.kr`, `benji.org`, `paco.me`.
   - Diego Haz and headless UI / accessibility: search `ariakit.com`, `preview.ariakit.com`, `linkedin.com`, `threads.com`, `codepen.io`, `react-spectrum.adobe.com`, `sarasoueidan.com`, `adrianroselli.com`, `inclusive-components.design`.
   - CSS craft and layout: search `ishadeed.com`, `defensivecss.dev`, `joshwcomeau.com`, `nerdy.dev`, `piccalil.li`, `refactoringui.com`.
   - Forms, usability, and enterprise UX: search `nngroup.com`, `baymard.com`, `adamsilver.io`, `lukew.com`, `smashingmagazine.com`.
-- Review snippets or highlights first, then fetch full page contents only for the 2 to 4 highest-signal primary posts when snippets omit exact timings, measurements, or caveats.
-- Ignore generic SEO listicles and content farms when primary practitioner posts exist.
+- Review snippets or highlights first, then fetch full page contents only for the 2 to 4 highest-signal primary posts when snippets omit exact timings, measurements, or caveats, so you avoid flooding context with low-value pages.
 
 ### 4. Synthesize the Answer
 
-Structure every response in this exact order:
+Structure every response in this exact order so the user gets an actionable answer before the supporting evidence:
 
 1. Direct recommendation tailored to the user's actual interface and constraints.
 2. Practitioner viewpoints: group by designer or research org, stating the exact rule, measurement, or reasoning alongside the verified post title and URL retrieved in this session.

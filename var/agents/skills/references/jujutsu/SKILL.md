@@ -11,19 +11,19 @@ Run `jj <subcommand> --help` (or `man jj-<subcommand>`) for exact command syntax
 ### Autonomy & Safety
 
 - **Local commits allowed**: `jj describe`, `jj commit`, and `jj new` are allowed when part of the current requested task and staying local. Routine local amends (`jj squash --into @- -u`) do not need confirmation.
-- **Require explicit user confirmation**: NEVER run `jj git push`, or destructive/history-rewriting operations (`jj edit`, `jj squash` across bookmarks/shared history, `jj split`, `jj rebase`, `jj abandon`, `jj undo`, `jj op restore`, bookmark moves/deletes, tag moves/deletes) without explicit user confirmation.
-- **No unsolicited bookmarks**: NEVER run `jj bookmark create` unless the user explicitly asks, and create only the bookmark(s) requested.
-- **Never pass `--ignore-immutable`**: Commits in `::immutable_heads()` (including `trunk()` ancestors) are immutable.
-- **Empty `@` is normal**: After `jj commit` or `jj new`, a new empty commit becomes `@`. Do not remove or squash it away.
+- **Require explicit user confirmation**: NEVER run `jj git push` or history-rewriting operations without confirmation, because they publish changes or rewrite commits the user may depend on. This includes `jj edit`, `jj squash` across bookmarks or shared history, `jj split`, `jj rebase`, `jj abandon`, `jj undo`, `jj op restore`, and moving or deleting bookmarks or tags.
+- **No unsolicited bookmarks**: NEVER run `jj bookmark create` unless the user explicitly asks, and create only the bookmark(s) requested, because bookmarks map to Git branches and can clutter remote or shared tracking.
+- **Never pass `--ignore-immutable`**: Commits in `::immutable_heads()` (including `trunk()` ancestors) are immutable, and rewriting them breaks shared history and causes remote divergence.
+- **Empty `@` is normal**: After `jj commit` or `jj new`, a new empty commit becomes `@`. Do not remove or squash it away, because Jujutsu uses that empty working-copy commit as the clean staging area for the next edit.
 
 ### Non-Interactive Agent Rules
 
-- **Prefer `jj commit -m "msg"`**: Finalize `@` and advance in one step instead of `jj describe` + `jj new`.
-- **Commit messages**: Subject and body lines <= 72 characters; imperative mood ("add feature", not "added feature"); explain "what" and "why", not "how".
+- **Prefer `jj commit -m "msg"`**: Finalize `@` and advance in one step instead of `jj describe` + `jj new` so you avoid leaving edits in an already-described commit.
+- **Commit messages**: Keep subject and body lines <= 72 characters, use imperative mood ("add feature", not "added feature"), and explain "what" and "why" rather than "how", so logs stay readable in narrow terminals and capture intent beyond the diff.
 - **Non-interactive `jj squash`**: When both source and destination have non-empty descriptions and the source is abandoned, `jj squash` opens `$EDITOR`. ALWAYS pass `-u` (`--use-destination-message`) or `-m "<message>"`.
 - **Squash direction**: Squash newer into older (`jj squash --from <child> --into <parent> -u`) to avoid rewriting ancestors and triggering rebase conflicts.
-- **Non-interactive `jj split`**: Always pass `-m "<msg>" -- <paths>...`; never run interactive `jj split`.
-- **Revision references**: Use `@` / `@-` for simple one-off commands, and explicit change IDs for multi-step or destructive operations.
+- **Non-interactive `jj split`**: Always pass `-m "<msg>" -- <paths>...` and never run interactive `jj split`, because interactive mode launches a diff editor and hangs non-interactive shells.
+- **Revision references**: Use `@` / `@-` for simple one-off commands, and explicit change IDs for multi-step or destructive operations, because relative refs shift after each commit or rebase and can target the wrong revision.
 
 ### Common Gotchas & Idioms
 

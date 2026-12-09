@@ -10,9 +10,9 @@ Run `nix <subcommand> --help` (or `man nix3-<subcommand>`) for exact CLI syntax 
 
 ### Rules & Package Lookup
 
-- **Never use `nix-env -i`**: Prefer declarative configuration, `nix run`, `nix shell`, or `pkgs.mkShell`.
+- **Never use `nix-env -i`**: Imperative profile installs drift from flake lockfiles and cause version conflicts. Prefer declarative configuration, `nix run`, `nix shell`, or `pkgs.mkShell`.
 - **Find binaries**: Use `nix-locate bin/<command>` (from `nix-index`) or `nix search nixpkgs <query>`.
-- **Inspect large configs cheaply**: Pass `--apply 'x: builtins.attrNames x'` to `nix eval` before serializing big attrsets.
+- **Inspect large configs cheaply**: Pass `--apply 'x: builtins.attrNames x'` to `nix eval` before serializing big attrsets, because evaluating full nested NixOS or Home Manager configs is slow and can hit memory or output limits.
 - **Format flakes**: Run `nix run .#treefmt` (or `nix run .#treefmt -- --ci` to check).
 
 ### Script Shebangs
@@ -54,8 +54,8 @@ For Fixed-Output Derivations (`fetchFromGitHub`, `cargoHash`, `vendorHash`, `npm
 
 ### Derivation & Shell Helpers
 
-- **`pkgs.mkShell` vs `pkgs.mkShellNoCC`**: Use `mkShellNoCC` for pure scripting languages (Python, JS, Go, Rust with rustup) where a C toolchain is unnecessary; use `mkShell` when native C/C++ compilation is needed.
-- **`pkgs.writeShellApplication`**: Preferred over `writeShellScriptBin` for Bash scripts — provides automatic `shellcheck` validation and explicit `runtimeInputs`.
+- **`pkgs.mkShell` vs `pkgs.mkShellNoCC`**: Use `mkShellNoCC` for pure scripting languages (Python, JS, Go, Rust with rustup) where a C toolchain is unnecessary, because it avoids pulling in `stdenv.cc` and evaluates faster. Use `mkShell` when native C/C++ compilation is needed.
+- **`pkgs.writeShellApplication`**: Prefer this over `writeShellScriptBin` for Bash scripts because it runs `shellcheck` automatically and declares `runtimeInputs` explicitly.
 
 ### Templates & Examples
 

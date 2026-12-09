@@ -18,7 +18,7 @@ GET https://models.dev/api.json
 
 ## Cache Management
 
-The API data is cached at `~/.cache/agents/models.json` and refreshed when older than 24 hours.
+Cache the API data at `~/.cache/agents/models.json` and refresh it when older than 24 hours because the full catalog is large and changes infrequently, so local caching avoids repeated downloads and speeds up `jaq` queries.
 
 **Update cache (if needed):**
 

@@ -8,7 +8,7 @@ description: Reference for Forgejo CLI (fj). ALWAYS read BEFORE using fj command
 
 Run `fj <subcommand> --help` for full subcommand syntax and flags.
 
-**IMPORTANT**: Read operations run without prompting. Write operations (creating, editing, commenting, closing, or merging issues/PRs/releases) require explicit user request and confirmation. Never run `fj repo delete`.
+**IMPORTANT**: Read operations run without prompting. Write operations (creating, editing, commenting, closing, or merging issues/PRs/releases) require explicit user request and confirmation because they mutate shared remote state and notify other users. Never run `fj repo delete`, because repository deletion is destructive and irreversible.
 
 The `forgejo-cli` package provides the `fj` binary.
 
@@ -22,7 +22,7 @@ By default, `fj` operates on the repository detected from the current directory.
 | Use `-r/--repo <repo>` | `fj <command> -r owner/repo` |
 | Use `-H <host>`        | `fj <command> -H <host>`     |
 
-`-R/--remote` selects a **local git remote** by name (e.g. `origin`; for `pr`, `org`, and `user`, pass `-R` before the subcommand, e.g. `fj pr -R origin view <number>`; `fj whoami` uses `-r/--remote`). `-r/--repo` takes an `owner/repo` and is accepted by `release`, `tag`, `issue search`, `issue templates`, `pr search`, and `actions` subcommands. `-H/--host` overrides the host.
+`-R/--remote` selects a local git remote by name (for example, `origin`). For `pr`, `org`, and `user`, pass `-R` before the subcommand (for example, `fj pr -R origin view <number>`). `fj whoami` uses `-r/--remote` instead. `-r/--repo` takes an `owner/repo` and is accepted by `release`, `tag`, `issue search`, `issue templates`, `pr search`, and `actions` subcommands. `-H/--host` overrides the host.
 
 ### Current User (Read-Only)
 

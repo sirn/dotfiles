@@ -9,9 +9,9 @@ Most commits belong on a single line. Adding a body to routine commits buries th
 
 ## Prerequisites
 
-- Detect the VCS from the repository root: use `jj` when `jj root` succeeds; otherwise use `git`.
-- When using `jj`, read the `jujutsu` skill first and follow its Autonomy & Safety and Non-Interactive Agent Rules.
-- Commit directly without asking for message approval unless a guardrail below requires confirmation.
+- Detect the VCS from the repository root: use `jj` when `jj root` succeeds, and otherwise use `git`.
+- When using `jj`, read the `jujutsu` skill first and follow its Autonomy & Safety and Non-Interactive Agent Rules because `jj` snapshots working copies and rewrites revisions differently from `git`.
+- Commit directly without asking for message approval unless a guardrail below requires confirmation, because pausing on routine messages adds friction when the user already asked to commit.
 
 ## Commit Message Contract
 
@@ -71,7 +71,7 @@ If none of these apply, stop after the subject line. If a body needs more than 3
 - `git`: run `git status --short` and `git diff --stat` (plus `git diff --cached --stat`), then `git diff`.
 - If there are no changes to commit, stop and report that the working copy is clean.
 - Check for untracked, temporary, or sensitive files (`.env`, secrets, debug dumps). Because `jj` snapshots all non-ignored files automatically, exclude stray files by passing explicit paths to `jj commit`.
-- In `jj`, if `@` already has a description (`jj log -r @ --no-graph -T description`), preserve any user-written intent or ticket references.
+- In `jj`, if `@` already has a description (`jj log -r @ --no-graph -T description`), preserve any user-written intent or ticket references so you do not discard context the user intentionally recorded.
 
 ### Step 2 - Extract Repository Conventions
 
@@ -86,16 +86,16 @@ Match the repository's scope prefix pattern (path-based, subsystem, brace scopes
 
 ### Step 3 - Group and Commit
 
-- Derive messages from the diff first; use conversation context only for non-obvious rationale that qualifies for a body.
+- Derive messages from the diff first and use conversation context only for non-obvious rationale that qualifies for a body, because the diff is the source of truth for what changed.
 - Commit each logically distinct change separately:
   - `jj` (all changes): `jj commit -m "<msg>"`
-  - `jj` (subset or split): `jj commit -m "<msg>" -- <paths>...` repeated once per logical group. Do not run `jj split` on uncommitted `@` changes; `jj split` rewrites an existing revision and requires user confirmation per `jujutsu`.
+  - `jj` (subset or split): `jj commit -m "<msg>" -- <paths>...` repeated once per logical group. Do not run `jj split` on uncommitted `@` changes because `jj split` rewrites an existing revision and requires user confirmation per `jujutsu`.
   - `git`: commit already-staged changes, or stage each logical group with `git add -- <paths>...` and run `git commit -m "<msg>"`.
-- Never invoke commands that open an interactive editor.
+- Never invoke commands that open an interactive editor because interactive editors hang non-interactive agent shells.
 
 ### Step 4 - Validate Commit Messages
 
-Run `check-commit-msg.sh` from the repository root through `bash` (never `cd` into the skill directory):
+Run `check-commit-msg.sh` from the repository root through `bash` (never `cd` into the skill directory) because the script inspects VCS state relative to the current working directory:
 
 - `jj`: `bash <skill-dir>/check-commit-msg.sh @-` (or pass all created revisions, e.g. `@-- @-` or `'@--::@-'`).
 - `git`: `bash <skill-dir>/check-commit-msg.sh HEAD` (when creating multiple `git` commits, validate `HEAD` after each commit so `git commit --amend` remains safe).
@@ -112,8 +112,8 @@ The script verifies non-empty messages, <= 72 characters per line, and a blank s
 
 ## Guardrails
 
-- Never push, create unsolicited bookmarks/branches, or rewrite immutable or shared history.
-- Never commit secrets, credentials, `.env` files, or debug/temporary artifacts.
-- Never run `jj split` without explicit user confirmation; use path-scoped `jj commit` for separating working-copy changes.
-- Never write a commit body to summarize the diff or list files; stop and ask before exceeding 3 body lines.
-- Never skip `check-commit-msg.sh` after committing.
+- Never push, create unsolicited bookmarks/branches, or rewrite immutable or shared history because those actions affect remote or shared state outside local committing.
+- Never commit secrets, credentials, `.env` files, or debug/temporary artifacts because committed secrets persist in history and leak if pushed.
+- Never run `jj split` without explicit user confirmation because it rewrites an existing revision. Use path-scoped `jj commit` for separating working-copy changes.
+- Never write a commit body to summarize the diff or list files because routine bodies bury rare rationale. Stop and ask before exceeding 3 body lines.
+- Never skip `check-commit-msg.sh` after committing because mechanical checks catch line-length and formatting errors before they enter history.
