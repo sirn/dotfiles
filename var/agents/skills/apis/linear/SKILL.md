@@ -7,381 +7,50 @@ Linear GraphQL API reference for common operations.
 
 ## Prerequisites
 
-- `LINEAR_PAT` environment variable containing a valid Linear Personal API Key (never hardcode it).
+- `LINEAR_PAT` environment variable containing a valid Linear Personal API Key. Never hardcode it because keys in commands or files can leak into logs and git history.
 
-**Check before use:**
+Make sure that `LINEAR_PAT` is set before you run a query:
 
 ```bash
 [ -z "$LINEAR_PAT" ] && echo "Error: LINEAR_PAT not set" || echo "OK: LINEAR_PAT is set"
 ```
 
-## Base URL
+## Base URL and Authentication
 
-```
-https://api.linear.app/graphql
-```
-
-## Authentication
-
-All requests require the `Authorization` header:
+Send all GraphQL POST requests to `https://api.linear.app/graphql` with the raw `LINEAR_PAT` token in the `Authorization` header (do not add a `Bearer` prefix):
 
 ```bash
 curl -fsS https://api.linear.app/graphql \
   -H "Authorization: $LINEAR_PAT" \
   -H "Content-Type: application/json" \
-  --data '{"query":"query { viewer { id name email } }"}'
+  --data '{"query":"query { viewer { id name email } }"}' | jaq '.data.viewer'
 ```
 
-For OAuth, use `Authorization: Bearer <ACCESS_TOKEN>`, but prefer `LINEAR_PAT` for this skill.
+For OAuth, use `Authorization: Bearer <ACCESS_TOKEN>`, but prefer `LINEAR_PAT` for this skill because Personal API Keys do not require a token refresh flow.
 
 ## GraphQL Conventions
 
-- Most list fields return connections with `nodes` and `pageInfo`
-- Pagination uses `first` and `after`
-- Filtering uses `filter`
-- Sorting uses `orderBy`
-- GraphQL responses may return HTTP 200 with an `errors` array
-
-## Viewer
-
-### Get Current User
-
-```bash
-curl -fsS https://api.linear.app/graphql \
-  -H "Authorization: $LINEAR_PAT" \
-  -H "Content-Type: application/json" \
-  --data '{"query":"query { viewer { id name displayName email active } }"}' | jaq '.data.viewer'
-```
-
-### Get Viewer Organization
-
-```bash
-curl -fsS https://api.linear.app/graphql \
-  -H "Authorization: $LINEAR_PAT" \
-  -H "Content-Type: application/json" \
-  --data '{"query":"query { organization { id name urlKey } }"}' | jaq '.data.organization'
-```
-
-## Teams
-
-### List Teams
-
-```bash
-curl -fsS https://api.linear.app/graphql \
-  -H "Authorization: $LINEAR_PAT" \
-  -H "Content-Type: application/json" \
-  --data '{"query":"query { teams { nodes { id key name description } } }"}' | jaq '.data.teams.nodes'
-```
-
-**Response**:
-
-```json
-[
-  {
-    "id": "team-uuid",
-    "key": "ENG",
-    "name": "Engineering",
-    "description": "Engineering team"
-  }
-]
-```
-
-### Get Team by ID
-
-```bash
-curl -fsS https://api.linear.app/graphql \
-  -H "Authorization: $LINEAR_PAT" \
-  -H "Content-Type: application/json" \
-  --data '{"query":"query($id: String!) { team(id: $id) { id key name description } }","variables":{"id":"TEAM_ID"}}' | jaq '.data.team'
-```
-
-### Get Team States
-
-```bash
-curl -fsS https://api.linear.app/graphql \
-  -H "Authorization: $LINEAR_PAT" \
-  -H "Content-Type: application/json" \
-  --data '{"query":"query($id: String!) { team(id: $id) { id name states { nodes { id name type position } } } }","variables":{"id":"TEAM_ID"}}' | jaq '.data.team.states.nodes'
-```
-
-## Users
-
-### List Users
-
-```bash
-curl -fsS https://api.linear.app/graphql \
-  -H "Authorization: $LINEAR_PAT" \
-  -H "Content-Type: application/json" \
-  --data '{"query":"query { users { nodes { id name displayName email active } } }"}' | jaq '.data.users.nodes'
-```
-
-### Search Users by Name
-
-```bash
-curl -fsS https://api.linear.app/graphql \
-  -H "Authorization: $LINEAR_PAT" \
-  -H "Content-Type: application/json" \
-  --data '{"query":"query($name: String!) { users(filter: { name: { containsIgnoreCase: $name } }) { nodes { id name displayName email } } }","variables":{"name":"KEYWORD"}}' | jaq '.data.users.nodes'
-```
-
-## Projects
-
-### List Projects
-
-```bash
-curl -fsS https://api.linear.app/graphql \
-  -H "Authorization: $LINEAR_PAT" \
-  -H "Content-Type: application/json" \
-  --data '{"query":"query { projects { nodes { id name slugId status { id name type } progress targetDate } } }"}' | jaq '.data.projects.nodes'
-```
-
-### Get Project
-
-```bash
-curl -fsS https://api.linear.app/graphql \
-  -H "Authorization: $LINEAR_PAT" \
-  -H "Content-Type: application/json" \
-  --data '{"query":"query($id: String!) { project(id: $id) { id name slugId description status { id name type } progress startDate targetDate url } }","variables":{"id":"PROJECT_ID"}}' | jaq '.data.project'
-```
-
-### Get Project Issues
-
-```bash
-curl -fsS https://api.linear.app/graphql \
-  -H "Authorization: $LINEAR_PAT" \
-  -H "Content-Type: application/json" \
-  --data '{"query":"query($id: String!) { project(id: $id) { id name issues(first: 50) { nodes { id identifier title state { name type } assignee { name } } } } }","variables":{"id":"PROJECT_ID"}}' | jaq '.data.project.issues.nodes'
-```
-
-## Cycles
-
-### List Cycles
-
-```bash
-curl -fsS https://api.linear.app/graphql \
-  -H "Authorization: $LINEAR_PAT" \
-  -H "Content-Type: application/json" \
-  --data '{"query":"query { cycles { nodes { id number name startsAt endsAt completedAt team { id key name } } } }"}' | jaq '.data.cycles.nodes'
-```
-
-### List Cycles for Team
-
-```bash
-curl -fsS https://api.linear.app/graphql \
-  -H "Authorization: $LINEAR_PAT" \
-  -H "Content-Type: application/json" \
-  --data '{"query":"query($teamId: ID!) { cycles(filter: { team: { id: { eq: $teamId } } }) { nodes { id number name startsAt endsAt completedAt } } }","variables":{"teamId":"TEAM_ID"}}' | jaq '.data.cycles.nodes'
-```
-
-## Issues
-
-### Get Issue by ID or Identifier
-
-Linear accepts UUIDs and shorthand identifiers like `ENG-123`.
-
-```bash
-curl -fsS https://api.linear.app/graphql \
-  -H "Authorization: $LINEAR_PAT" \
-  -H "Content-Type: application/json" \
-  --data '{"query":"query($id: String!) { issue(id: $id) { id identifier title description state { id name type } priority priorityLabel assignee { id name } project { id name } cycle { id name number } labels { nodes { id name } } url } }","variables":{"id":"ENG-123"}}' | jaq '.data.issue'
-```
-
-**Response**:
-
-```json
-{
-  "id": "issue-uuid",
-  "identifier": "ENG-123",
-  "title": "Task title",
-  "description": "Task details",
-  "state": { "id": "state-uuid", "name": "In Progress", "type": "started" },
-  "priority": 2,
-  "priorityLabel": "High",
-  "assignee": { "id": "user-uuid", "name": "Jane Doe" },
-  "project": { "id": "project-uuid", "name": "Project Name" },
-  "cycle": { "id": "cycle-uuid", "name": "Cycle 12", "number": 12 },
-  "labels": { "nodes": [{ "id": "label-uuid", "name": "bug" }] },
-  "url": "https://linear.app/..."
-}
-```
-
-### List Issues for a Team
-
-```bash
-curl -fsS https://api.linear.app/graphql \
-  -H "Authorization: $LINEAR_PAT" \
-  -H "Content-Type: application/json" \
-  --data '{"query":"query($id: String!) { team(id: $id) { id name issues(first: 50) { nodes { id identifier title state { name type } assignee { name } updatedAt } } } }","variables":{"id":"TEAM_ID"}}' | jaq '.data.team.issues.nodes'
-```
-
-### List Incomplete Issues for a Team
-
-Prefer this unless completed issues are explicitly requested.
-
-```bash
-curl -fsS https://api.linear.app/graphql \
-  -H "Authorization: $LINEAR_PAT" \
-  -H "Content-Type: application/json" \
-  --data '{"query":"query($teamId: ID!) { issues(filter: { team: { id: { eq: $teamId } }, completedAt: { null: true } }) { nodes { id identifier title state { name type } assignee { name } } } }","variables":{"teamId":"TEAM_ID"}}' | jaq '.data.issues.nodes'
-```
-
-### Search Issues by Text
-
-Use `searchIssues` (`issueSearch` is deprecated).
-
-```bash
-curl -fsS https://api.linear.app/graphql \
-  -H "Authorization: $LINEAR_PAT" \
-  -H "Content-Type: application/json" \
-  --data '{"query":"query($term: String!) { searchIssues(term: $term, first: 50) { nodes { id identifier title state { name } assignee { name } team { key name } } } }","variables":{"term":"KEYWORD"}}' | jaq '.data.searchIssues.nodes'
-```
-
-### List Issues Assigned to Me
-
-```bash
-curl -fsS https://api.linear.app/graphql \
-  -H "Authorization: $LINEAR_PAT" \
-  -H "Content-Type: application/json" \
-  --data '{"query":"query { viewer { assignedIssues(first: 50) { nodes { id identifier title state { name type } priorityLabel dueDate team { key } } } } }"}' | jaq '.data.viewer.assignedIssues.nodes'
-```
-
-### List Recently Updated Issues
-
-```bash
-curl -fsS https://api.linear.app/graphql \
-  -H "Authorization: $LINEAR_PAT" \
-  -H "Content-Type: application/json" \
-  --data '{"query":"query { issues(first: 50, orderBy: updatedAt) { nodes { id identifier title updatedAt state { name } } } }"}' | jaq '.data.issues.nodes'
-```
-
-## Comments
-
-### Get Issue Comments
-
-```bash
-curl -fsS https://api.linear.app/graphql \
-  -H "Authorization: $LINEAR_PAT" \
-  -H "Content-Type: application/json" \
-  --data '{"query":"query($id: String!) { issue(id: $id) { id identifier comments(first: 50) { nodes { id body createdAt user { id name } } } } }","variables":{"id":"ENG-123"}}' | jaq '.data.issue.comments.nodes'
-```
-
-## Labels
-
-### List Labels
-
-```bash
-curl -fsS https://api.linear.app/graphql \
-  -H "Authorization: $LINEAR_PAT" \
-  -H "Content-Type: application/json" \
-  --data '{"query":"query { issueLabels { nodes { id name color description team { key name } } } }"}' | jaq '.data.issueLabels.nodes'
-```
-
-## Pagination
-
-### Paginate Through Issues
-
-```bash
-curl -fsS https://api.linear.app/graphql \
-  -H "Authorization: $LINEAR_PAT" \
-  -H "Content-Type: application/json" \
-  --data '{"query":"query($after: String) { issues(first: 50, after: $after) { nodes { id identifier title } pageInfo { hasNextPage endCursor } } }","variables":{"after":null}}' | jaq '.data.issues'
-```
-
-Use the returned `pageInfo.endCursor` as the next `after` value.
-
-## Filtering and Sorting
-
-### Filter Issues by Team + Assignee + Incomplete
-
-```bash
-curl -fsS https://api.linear.app/graphql \
-  -H "Authorization: $LINEAR_PAT" \
-  -H "Content-Type: application/json" \
-  --data '{"query":"query($teamId: ID!, $assigneeId: ID!) { issues(filter: { team: { id: { eq: $teamId } }, assignee: { id: { eq: $assigneeId } }, completedAt: { null: true } }, orderBy: updatedAt) { nodes { id identifier title updatedAt state { name } } } }","variables":{"teamId":"TEAM_ID","assigneeId":"USER_ID"}}' | jaq '.data.issues.nodes'
-```
-
-### Filter Issues by Project
-
-```bash
-curl -fsS https://api.linear.app/graphql \
-  -H "Authorization: $LINEAR_PAT" \
-  -H "Content-Type: application/json" \
-  --data '{"query":"query($projectId: ID!) { issues(filter: { project: { id: { eq: $projectId } } }) { nodes { id identifier title state { name } assignee { name } } } }","variables":{"projectId":"PROJECT_ID"}}' | jaq '.data.issues.nodes'
-```
-
-### Filter Issues by Cycle
-
-```bash
-curl -fsS https://api.linear.app/graphql \
-  -H "Authorization: $LINEAR_PAT" \
-  -H "Content-Type: application/json" \
-  --data '{"query":"query($cycleId: String!) { cycle(id: $cycleId) { id name issues(first: 50) { nodes { id identifier title state { name } assignee { name } } } } }","variables":{"cycleId":"CYCLE_ID"}}' | jaq '.data.cycle.issues.nodes'
-```
-
-## Mutations
-
-### Create Issue
-
-```bash
-curl -fsS https://api.linear.app/graphql \
-  -H "Authorization: $LINEAR_PAT" \
-  -H "Content-Type: application/json" \
-  --data '{"query":"mutation($input: IssueCreateInput!) { issueCreate(input: $input) { success issue { id identifier title url } } }","variables":{"input":{"teamId":"TEAM_ID","title":"New issue title","description":"Issue description"}}}' | jaq '.data.issueCreate'
-```
-
-If `stateId` is omitted, Linear assigns the team default backlog or triage state.
-
-### Update Issue
-
-```bash
-curl -fsS https://api.linear.app/graphql \
-  -H "Authorization: $LINEAR_PAT" \
-  -H "Content-Type: application/json" \
-  --data '{"query":"mutation($id: String!, $input: IssueUpdateInput!) { issueUpdate(id: $id, input: $input) { success issue { id identifier title state { name } assignee { name } } } }","variables":{"id":"ENG-123","input":{"title":"Updated title","description":"Updated description"}}}' | jaq '.data.issueUpdate'
-```
-
-### Move Issue to Another State
-
-```bash
-curl -fsS https://api.linear.app/graphql \
-  -H "Authorization: $LINEAR_PAT" \
-  -H "Content-Type: application/json" \
-  --data '{"query":"mutation($id: String!, $input: IssueUpdateInput!) { issueUpdate(id: $id, input: $input) { success issue { id identifier state { id name type } } } }","variables":{"id":"ENG-123","input":{"stateId":"STATE_ID"}}}' | jaq '.data.issueUpdate'
-```
-
-### Assign Issue
-
-```bash
-curl -fsS https://api.linear.app/graphql \
-  -H "Authorization: $LINEAR_PAT" \
-  -H "Content-Type: application/json" \
-  --data '{"query":"mutation($id: String!, $input: IssueUpdateInput!) { issueUpdate(id: $id, input: $input) { success issue { id identifier assignee { id name } } } }","variables":{"id":"ENG-123","input":{"assigneeId":"USER_ID"}}}' | jaq '.data.issueUpdate'
-```
-
-### Add Comment
-
-```bash
-curl -fsS https://api.linear.app/graphql \
-  -H "Authorization: $LINEAR_PAT" \
-  -H "Content-Type: application/json" \
-  --data '{"query":"mutation($input: CommentCreateInput!) { commentCreate(input: $input) { success comment { id body url } } }","variables":{"input":{"issueId":"ISSUE_ID","body":"Adding a comment from the API."}}}' | jaq '.data.commentCreate'
-```
+- Most list fields return connections with `nodes` and `pageInfo`.
+- Pagination uses `first` and `after` (pass the returned `pageInfo.endCursor` as the next `after` value).
+- Filtering uses `filter`, and sorting uses `orderBy`.
+- Pipe JSON responses through `jaq` to extract `.data.*` fields.
+- GraphQL responses can return HTTP `200` with an `errors` array.
 
 ## Common ID Patterns
 
-- Most Linear entities use UUIDs (e.g., `80c49302-0141-4911-b464-824a9ae6bd8f`).
-- Issues also use shorthand identifiers like `ENG-123`; many queries accept either format.
-- Copy UUIDs in the Linear UI with `Cmd/Ctrl+K` → `Copy model UUID`.
+- Most Linear entities use UUIDs (for example, `80c49302-0141-4911-b464-824a9ae6bd8f`).
+- Issues also use shorthand identifiers like `ENG-123`, and many queries accept either format.
+- Copy UUIDs in the Linear UI with `Cmd/Ctrl+K` -> `Copy model UUID`.
 
-## Utility: Extract Issue Identifier from URL
+## References
 
-```bash
-# From https://linear.app/workspace/issue/ENG-123/fix-api-bug
-# Identifier is: ENG-123
+Load only the reference file that matches your current task:
 
-echo "https://linear.app/workspace/issue/ENG-123/fix-api-bug" | awk -F'/' '{print $(NF-1)}'
-# Output: ENG-123
-```
+| Topic | Reference File |
+| --- | --- |
+| Viewer, organization, teams, workflow states, users, projects, cycles, and issue labels | [references/workspace-and-planning.md](references/workspace-and-planning.md) |
+| Reading, searching, paginating, filtering, and sorting issues, reading comments, and URL ID extraction | [references/issues.md](references/issues.md) |
+| Creating and updating issues, changing issue state, assigning issues, and adding comments | [references/mutations.md](references/mutations.md) |
 
 ## Error Handling
 
@@ -395,14 +64,14 @@ echo "https://linear.app/workspace/issue/ENG-123/fix-api-bug" | awk -F'/' '{prin
 | `429`  | Rate limit exceeded                  |
 | `5xx`  | Server error                         |
 
-Also inspect `.errors` in the JSON body, even when HTTP status is `200`.
+Also inspect `.errors` in the JSON body even when HTTP status is `200` because GraphQL endpoints return HTTP 200 for query-level and partial failures.
 
 ## Best Practices
 
-1. **Default to incomplete issues**: Use `completedAt: { null: true }` unless completed ones are requested.
-2. **Use issue search when IDs are unknown**: Start with `searchIssues`.
-3. **Request only needed fields**: Keep GraphQL selections minimal to reduce payload size.
-4. **Handle pagination**: Use `first` + `after` for large result sets.
-5. **Prefer team-scoped queries**: Linear issues are typically team-centric.
-6. **Check `errors` array**: GraphQL can partially succeed even with HTTP 200.
-7. **Avoid polling per issue**: Prefer filtering, sorting by `updatedAt`, or webhooks.
+1. Default to incomplete issues with `completedAt: { null: true }` unless completed ones are requested because archived work adds noise and inflates payloads.
+2. Start with `searchIssues` when IDs are unknown because text search avoids paginating through every team or project to find a match.
+3. Keep GraphQL field selections minimal to reduce payload size.
+4. Paginate large result sets with `first` and `after` because Linear caps single-page responses and silently omits remaining items.
+5. Prefer team-scoped queries because filtering by team avoids scanning unrelated teams, which reduces noise and keeps responses within pagination and complexity limits.
+6. Inspect the `errors` array because GraphQL can partially succeed even with HTTP 200.
+7. Prefer filtering, sorting by `updatedAt`, or webhooks over polling per issue because per-issue polling exhausts API rate limits and complexity budgets.
