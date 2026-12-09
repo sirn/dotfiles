@@ -15,7 +15,7 @@ Requires `CONTEXT7_API_KEY` environment variable to be set. API keys start with 
 [ -z "$CONTEXT7_API_KEY" ] && echo "Error: CONTEXT7_API_KEY not set" || echo "OK: CONTEXT7_API_KEY is set"
 ```
 
-**Note:** Never hardcode `CONTEXT7_API_KEY`. Always use the environment variable.
+Never hardcode `CONTEXT7_API_KEY` because keys in commands or files can leak into logs and version control. Always use the environment variable.
 
 ## Output Modes
 
@@ -150,7 +150,7 @@ The CLI automatically handles rate limits by respecting the `Retry-After` header
 
 ## Best Practices
 
-1. **Be specific with queries**: Use detailed natural language for better results.
+1. Use detailed natural language queries because Context7 uses semantic retrieval, which matches intent more accurately than single keywords.
 
    ```bash
    # Good
@@ -178,4 +178,4 @@ The CLI automatically handles rate limits by respecting the `Retry-After` header
    context7 /facebook/react -q "hooks" --output=compact | jaq '.response'
    ```
 
-Always check that `CONTEXT7_API_KEY` is set before making requests.
+Always check that `CONTEXT7_API_KEY` is set before making requests because unauthenticated calls hit low rate limits quickly.

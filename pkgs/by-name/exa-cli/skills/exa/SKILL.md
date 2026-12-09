@@ -15,7 +15,7 @@ Search and extract using the Exa AI API.
 [ -z "$EXA_API_KEY" ] && echo "Error: EXA_API_KEY not set" || echo "OK: EXA_API_KEY is set"
 ```
 
-**Note:** Never hardcode `EXA_API_KEY`. Always use the environment variable.
+Never hardcode `EXA_API_KEY` because keys in commands or files can leak into logs and version control. Always use the environment variable.
 
 ## Subcommands
 
@@ -262,7 +262,7 @@ Exit codes: `0` = success, `1` = error, `124` = timeout, `130` = interrupt.
 
 5. **Websets are asynchronous.** Use `exa websets wait <ID>` after creating a webset to block until results are ready.
 
-6. **Cache responses.** Search results for stable topics can be reused for the duration of a session.
+6. Reuse search results for stable topics during a session to avoid duplicate API costs and latency.
 
 7. **Pipe through `jaq` for custom filtering.** Use `--output=compact` for efficient JSON processing.
 

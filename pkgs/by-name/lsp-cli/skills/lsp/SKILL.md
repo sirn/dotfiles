@@ -102,11 +102,11 @@ lsp format --lsp gopls main.go
 
 ## Common mistakes to avoid
 
-- Forgetting to start a session before querying.
+- Running query commands before `lsp session start`, which fails immediately because no language server process is running for the project.
 - Using 1-indexed line/column numbers (LSP uses 0-indexed).
 - Not stopping sessions when done (LSP servers consume memory).
-- Using `lsp` for text search — use `grep` or `rg` instead.
-- Querying a file outside the project root.
+- Using `lsp` for text search instead of `grep` or `rg`, because language servers are built for semantic analysis and are slower and heavier than text search tools.
+- Querying a file outside the project root, which returns missing or incomplete results because the language server indexes only the configured root unless you pass `--root`.
 
 ## Command reference
 
