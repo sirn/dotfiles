@@ -33,8 +33,6 @@ let
 
     repoman = (callPackage ./by-name/repoman/package.nix { });
 
-    skill-emilkowalski = (callPackage ./by-name/skill-emilkowalski/package.nix { });
-
     skill-hashicorp = (callPackage ./by-name/skill-hashicorp/package.nix { });
 
     skill-simple-english = (callPackage ./by-name/skill-simple-english/package.nix { });

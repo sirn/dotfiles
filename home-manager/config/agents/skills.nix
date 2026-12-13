@@ -12,8 +12,6 @@ in
     lifecycle = ../../../var/agents/skills/lifecycle;
     references = ../../../var/agents/skills/references;
 
-    emilkowalski = "${pkgs.local.skill-emilkowalski}/skills";
-
     hashicorp-terraform = {
       path = "${pkgs.local.skill-hashicorp}/skills/terraform";
       skills = [
