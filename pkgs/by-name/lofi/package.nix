@@ -6,15 +6,15 @@
 
 rustPlatform.buildRustPackage rec {
   pname = "lofi";
-  version = "0.3.8";
+  version = "0.4.0";
 
   src = fetchgit {
     url = "https://github.com/cakework/lofi";
     rev = "refs/tags/v${version}";
-    hash = "sha256-nbMFeVAbIWNZhHAeDT4lGTnieR14jPpWcbJQSBkOUoc=";
+    hash = "sha256-rgUZnPfCbpHcG146z3CPGge7ZWwBZA9mXRRbWIzUPsU=";
   };
 
-  cargoHash = "sha256-1MQGJi1zGBwVwL7+seJjadO6lS77+tJsWZWgvlQF25Q=";
+  cargoHash = "sha256-2J0+nxRCM9/ntcJ/siBudOYpzdRsarKGHs9mbMddkB8=";
 
   cargoBuildFlags = [
     "-p"
