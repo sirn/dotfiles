@@ -37,8 +37,6 @@ let
 
     skill-simple-english = (callPackage ./by-name/skill-simple-english/package.nix { });
 
-    skill-superpowers = (callPackage ./by-name/skill-superpowers/package.nix { });
-
     skill-tuicr = (callPackage ./by-name/skill-tuicr/package.nix { });
 
     tincan = (callPackage ./by-name/tincan/package.nix { });
