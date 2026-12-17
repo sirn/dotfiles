@@ -11,8 +11,8 @@ Apply small, behavior-preserving fixes (surface hygiene and complexity/redundanc
 - Prefer applying validated fixes over merely generating review findings because cleanup should leave the code better rather than hand the user a list of trivial edits.
 - If analysis is requested without edits, report findings and proposed fixes instead of modifying files so the user can review changes before anything is touched.
 - Keep changesets easy to review: small, targeted changes with clear verification.
-- For larger structural refactors (extraction/rename/movement across modules), use `writing-plans`; this skill applies only small in-place fixes.
-- For runtime/production errors, use `systematic-debugging`; this skill addresses code quality, not failures.
+- For larger structural refactors (extraction/rename/movement across modules), use `code-plan`; this skill applies only small in-place fixes.
+- For runtime/production errors, use `code-debug`; this skill addresses code quality, not failures.
 
 ## Modes
 

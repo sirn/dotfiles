@@ -11,6 +11,7 @@ Run a full code review or quality check by applying specialized lenses.
 
 - Run `jj diff -s` to list changed files, and use `jj diff -- path` to inspect specific paths.
 - Focus on user-specified files or paths when provided.
+- When delegating a review to a fresh subagent, pass only the diff (`jj diff`), the spec or requirements, and a short description of what changed, never your session transcript or reasoning history, so the reviewer judges the code without confirmation bias. When the subagent tool supports model selection, pick a top-capability model (and prefer a different model family from the implementer via `model-selection`) to maximize independent defect detection.
 - Identify the spec source: issue references in commit messages (`#123`, `Closes #45`), PRD/spec files under `docs/`, `specs/`, or `.scratch/`, a user-supplied path, or ask the user. If none is found, skip the spec review axis and note it in the final report because guessing requirements produces false-positive spec findings.
 - Identify standards sources documenting how code should be written (`CONTRIBUTING.md`, `CODING_STANDARDS.md`, `docs/CONTRIBUTING.md`, linter configs encoding conventions). Use these when applying a reviewer lens so hard violations rest on documented rules instead of taste.
 
@@ -49,7 +50,7 @@ Apply a researcher lens for spec comparison and API verification in {files}:
 
 ### Step 4 - Synthesize Findings
 
-- Read relevant code yourself to validate and synthesize findings because unverified findings from diffs or summaries alone often miss surrounding context and produce false positives.
+- Double-check every claim directly against the surrounding code, callers, types, and configuration before reporting it: trace whether an alleged bug, race, or edge case is actually reachable under real invariants, and drop speculative or invented problems that cannot occur in practice because unverified findings from diffs or summaries alone produce false positives and erode trust.
 - Keep Spec review and Code Quality review on strictly separate axes, and never merge or rerank them. A perfectly written implementation of the wrong feature must remain visible as a spec failure.
 - Distinguish hard violations of documented standards from judgment calls on baseline code smells so the author knows what is mandatory versus optional.
 

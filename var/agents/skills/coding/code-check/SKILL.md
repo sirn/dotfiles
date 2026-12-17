@@ -78,7 +78,8 @@ Then, apply a worker lens to fix {root cause} in {file}:
 
 ### Step 5 - Verify
 
-- Re-run the relevant command(s) to confirm the fix.
+- Re-run the full relevant command(s) fresh after the final edit and read the full output and exit code before claiming success, because partial runs or earlier passes can hide regressions.
+- Report the exact observed counts and exit status rather than stating that checks should pass.
 
 ### Step 6 - Report
 
@@ -96,4 +97,4 @@ Report to the user:
 
 - Follow the check-only default, specific command selection, bounded timeouts, exact-command reproduction, and no-weakening rules in Steps 3 and 4.
 - If a fix fails twice, stop, analyze the root cause, and ask for guidance because repeated retries indicate a wrong mental model.
-- For runtime/production errors not surfaced by a check command, use `systematic-debugging` because check commands only verify static or test expectations.
+- For runtime/production errors not surfaced by a check command, use `code-debug` because check commands only verify static or test expectations.
