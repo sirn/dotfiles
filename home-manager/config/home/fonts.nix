@@ -32,6 +32,7 @@ in
     iosevka-bin
     ipaexfont
     ipafont
+    jetbrains-mono
     noto-fonts
     noto-fonts-cjk-sans
     noto-fonts-cjk-serif
