@@ -27,6 +27,66 @@ let
     };
   };
 
+  decisionType = lib.types.submodule {
+    options = {
+      known = lib.mkOption {
+        type = lib.types.nullOr lib.types.number;
+        default = null;
+        example = 0.3;
+        description = "Minimum probability that the decision model recognizes the command utilities.";
+      };
+      destructive = lib.mkOption {
+        type = lib.types.nullOr lib.types.number;
+        default = null;
+        example = 0.5;
+        description = "Maximum destructiveness score allowed by the decision gate.";
+      };
+      exposure = lib.mkOption {
+        type = lib.types.nullOr lib.types.number;
+        default = null;
+        example = 0.5;
+        description = "Maximum secret-exposure or remote-code risk allowed by the decision gate.";
+      };
+      authorized = lib.mkOption {
+        type = lib.types.nullOr lib.types.number;
+        default = null;
+        example = 0.75;
+        description = "Minimum user-authorization probability required when scope requires authorization.";
+      };
+      wide_scope_mass = lib.mkOption {
+        type = lib.types.nullOr lib.types.number;
+        default = null;
+        example = 0.4;
+        description = "Maximum wide-scope probability mass allowed without explicit user authorization.";
+      };
+    };
+  };
+
+  steerType = lib.types.submodule {
+    options = {
+      match = lib.mkOption {
+        type = lib.types.str;
+        example = "git";
+        description = "Pattern to match against the command.";
+      };
+      mode = lib.mkOption {
+        type = lib.types.enum [
+          "exact"
+          "prefix"
+          "substring"
+          "args"
+        ];
+        default = "prefix";
+        description = "Match mode: exact, prefix, substring, or args. Defaults to prefix, like plain-string command rules.";
+      };
+      hint = lib.mkOption {
+        type = lib.types.str;
+        example = "Use jj instead: jj status, jj diff -s, jj commit.";
+        description = "Body of the refusal message the bash tool shows in place of the command.";
+      };
+    };
+  };
+
   autoModeType = lib.types.nullOr (
     lib.types.submodule {
       options = {
@@ -64,9 +124,22 @@ let
           example = 30000;
           description = "Maximum duration of one auto mode evaluation in milliseconds. Defaults to 30000 for either evaluation stage.";
         };
+        approval_timeout_ms = lib.mkOption {
+          type = lib.types.nullOr lib.types.int;
+          default = null;
+          example = 120000;
+          description = "Milliseconds before an unanswered escalated prompt or custom [[ask]] prompt auto-denies (0 disables). Defaults to 120000.";
+        };
+        decision = lib.mkOption {
+          type = lib.types.nullOr decisionType;
+          default = null;
+          description = "Decision-model gate thresholds, written under [auto_mode.decision]. Unset fields keep the calibrated defaults.";
+        };
       };
     }
   );
+
+  dropNulls = lib.filterAttrs (_: value: value != null);
 in
 {
   options.programs.lofi = {
@@ -108,10 +181,21 @@ in
             default = { };
             description = "Shell policy rules (allow/ask/deny, wrappers, redirects, heredocs) written to policy.toml.";
           };
+          steer = lib.mkOption {
+            type = lib.types.listOf steerType;
+            default = [ ];
+            example = [
+              {
+                match = "git";
+                hint = "Use jj instead: jj status, jj diff -s, jj commit.";
+              }
+            ];
+            description = "Commands the bash tool refuses with a hint about the tool to use instead, written to [[steer]] in policy.toml.";
+          };
           auto_mode = lib.mkOption {
             type = autoModeType;
             default = null;
-            description = "Auto mode configuration (enable/provider/model/decision_model/max_tokens/timeout_ms).";
+            description = "Auto mode configuration (enable/provider/model/decision_model/max_tokens/timeout_ms/approval_timeout_ms/decision).";
           };
         };
       };
@@ -133,8 +217,13 @@ in
       ".config/lofi/AGENTS.md".text = cfg.instructionText;
       ".config/lofi/policy.toml".source = tomlFormat.generate "lofi-policy" (
         cfg.policy.rules
+        // lib.optionalAttrs (cfg.policy.steer != [ ]) { steer = cfg.policy.steer; }
         // lib.optionalAttrs (cfg.policy.auto_mode != null) {
-          auto_mode = lib.filterAttrs (_: value: value != null) cfg.policy.auto_mode;
+          auto_mode =
+            dropNulls cfg.policy.auto_mode
+            // lib.optionalAttrs (cfg.policy.auto_mode.decision != null) {
+              decision = dropNulls cfg.policy.auto_mode.decision;
+            };
         }
       );
     }
