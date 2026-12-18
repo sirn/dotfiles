@@ -11,7 +11,7 @@ Run a full code review or quality check by applying specialized lenses.
 
 - Run `jj diff -s` to list changed files, and use `jj diff -- path` to inspect specific paths.
 - Focus on user-specified files or paths when provided.
-- When delegating a review to a fresh subagent, pass only the diff (`jj diff`), the spec or requirements, and a short description of what changed, never your session transcript or reasoning history, so the reviewer judges the code without confirmation bias. When the subagent tool supports model selection, pick a top-capability model (and prefer a different model family from the implementer via `model-selection`) to maximize independent defect detection.
+- When delegating a review to a fresh subagent, pass only the diff (`jj diff`), the spec or requirements, and a short description of what changed, never your session transcript or reasoning history, so the reviewer judges the code without confirmation bias. When the subagent tool supports model selection, pick a review model from a different family than the implementer so independent defect detection stays unbiased.
 - Identify the spec source: issue references in commit messages (`#123`, `Closes #45`), PRD/spec files under `docs/`, `specs/`, or `.scratch/`, a user-supplied path, or ask the user. If none is found, skip the spec review axis and note it in the final report because guessing requirements produces false-positive spec findings.
 - Identify standards sources documenting how code should be written (`CONTRIBUTING.md`, `CODING_STANDARDS.md`, `docs/CONTRIBUTING.md`, linter configs encoding conventions). Use these when applying a reviewer lens so hard violations rest on documented rules instead of taste.
 

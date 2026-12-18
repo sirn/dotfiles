@@ -9,7 +9,7 @@ Execute an implementation plan cleanly from start to finish: validate assumption
 
 - Read `jujutsu` when `jj root` succeeds so each step is isolated in clean local commits without triggering unsafe history rewrites.
 - Read `code-check` to detect exact project test, lint, and format commands.
-- When delegating steps to subagents on a harness that supports choosing models or reasoning effort, read `model-selection` once at the start of the session to right-size models for each step type.
+- When delegating steps to subagents on a harness that supports choosing models or reasoning effort, right-size the model to each step type instead of inheriting the session model.
 
 ## Process
 
@@ -27,7 +27,7 @@ Read the entire plan before editing any file because stale paths or mismatched i
 - Partition plan steps into execution waves:
   - Keep dependent steps strictly sequential so each step builds on verified outputs from the previous step.
   - Fan out independent steps in parallel only when their file/directory ownership is strictly disjoint so parallel workers never overwrite each other.
-- When spawning subagents with model selection available, right-size each dispatch via `model-selection` so cost and latency match step difficulty without underpowering hard judgment calls: fast Pareto fit for mechanical edits or check triage, balanced fit for bounded step implementation, and top capability for tricky cross-module steps or final unbiased review.
+- When spawning subagents with model selection available, pick the model per dispatch so cost and capability match step difficulty: a general model for mechanical edits or check triage, a refactor model for cross-module steps, and a review model from a different family than the implementer for the final unbiased review.
 
 ### Step 3 - Execute Step by Step
 
