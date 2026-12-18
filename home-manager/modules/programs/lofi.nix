@@ -140,6 +140,18 @@ let
   );
 
   dropNulls = lib.filterAttrs (_: value: value != null);
+
+  autoModelExcludes = lib.filterAttrs (_: autoModel: autoModel.exclude != [ ]) cfg.autoModels;
+
+  # autoModels.exclude shares [providers.<name>.auto_models] with settings, so
+  # merge the typed entries into the settings tree instead of overwriting it.
+  configToml = lib.recursiveUpdate cfg.settings (
+    lib.optionalAttrs (autoModelExcludes != { }) {
+      providers = lib.mapAttrs (_: autoModel: {
+        auto_models.exclude = autoModel.exclude;
+      }) autoModelExcludes;
+    }
+  );
 in
 {
   options.programs.lofi = {
@@ -155,6 +167,32 @@ in
       type = tomlFormat.type;
       default = { };
       description = "Settings written to ~/.config/lofi/config.toml.";
+    };
+
+    autoModels = lib.mkOption {
+      type = lib.types.attrsOf (
+        lib.types.submodule {
+          options.exclude = lib.mkOption {
+            type = lib.types.listOf lib.types.str;
+            default = [ ];
+            example = [
+              "^text-embedding-"
+              "^tts-"
+            ];
+            description = "Regular expressions matched against remote model ids from [providers.<name>.auto_models] exclude. Anchor with ^ and $ to exclude a single id. Static models are never filtered. Lofi validates the patterns when it loads the configuration.";
+          };
+        }
+      );
+      default = { };
+      example = {
+        plexus = {
+          exclude = [
+            "^text-embedding-"
+            "^tts-"
+          ];
+        };
+      };
+      description = "Remote model discovery exclusions per provider, written under [providers.<name>.auto_models] exclude in config.toml. Merged over the same key in settings, so a provider block can hold both discovered settings and exclusions.";
     };
 
     permissions = lib.mkOption {
@@ -227,9 +265,9 @@ in
         }
       );
     }
-    // lib.optionalAttrs (cfg.settings != { } || cfg.permissions != [ ]) {
+    // lib.optionalAttrs (configToml != { } || cfg.permissions != [ ]) {
       ".config/lofi/config.toml".source = tomlFormat.generate "lofi-config" (
-        cfg.settings // lib.optionalAttrs (cfg.permissions != [ ]) { permissions = cfg.permissions; }
+        configToml // lib.optionalAttrs (cfg.permissions != [ ]) { permissions = cfg.permissions; }
       );
     };
   };
