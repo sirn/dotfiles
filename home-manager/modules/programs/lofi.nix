@@ -109,7 +109,7 @@ let
         decision_model = lib.mkOption {
           type = lib.types.nullOr lib.types.str;
           default = null;
-          example = "plexus/clef-flash";
+          example = "cloudflare/clef-flash";
           description = "Decision model that gates commands with typed questions before the chat evaluator runs. Accepts a model id or a model query. Required unless model is set.";
         };
         max_tokens = lib.mkOption {
@@ -185,7 +185,7 @@ in
       );
       default = { };
       example = {
-        plexus = {
+        cloudflare = {
           exclude = [
             "^text-embedding-"
             "^tts-"
