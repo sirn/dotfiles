@@ -35,8 +35,6 @@ let
 
     skill-hashicorp = (callPackage ./by-name/skill-hashicorp/package.nix { });
 
-    skill-simple-english = (callPackage ./by-name/skill-simple-english/package.nix { });
-
     skill-tuicr = (callPackage ./by-name/skill-tuicr/package.nix { });
 
     tincan = (callPackage ./by-name/tincan/package.nix { });
