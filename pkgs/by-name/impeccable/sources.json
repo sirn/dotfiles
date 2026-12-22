@@ -1,12 +1,12 @@
 {
-  "version": "4.13.19",
-  "rev": "6df22262fda8ad18dafced5b4f5ab5c77c5250e3",
-  "srcHash": "sha256-gGRtTc7McslHqbwyFnHwrjA3LCtq6slY+JBxLK/cnl4=",
-  "engineVersion": "0.1.54",
+  "version": "4.13.20",
+  "rev": "d2467a4db581015a38ace64c73ed188ce4e1fd00",
+  "srcHash": "sha256-FJdXpDttlpSQFgkOvBeZpvJvGEdE8jAE2MJRmY8cLrs=",
+  "engineVersion": "0.1.55",
   "engineHashes": {
-    "aarch64-darwin": "sha256-VGd2pC3lJD/ZSil+910vWawrr5veuqCLrD1iIBmh9Cw=",
-    "x86_64-darwin": "sha256-JSXYFKh67nZ25UPvxjVjZhBRVrzx/g5D+qE5njFyTZU=",
-    "aarch64-linux": "sha256-+qv0q3XHXWh5eMvCaGeRUCOd3kHtg0qynanoui6X3iA=",
-    "x86_64-linux": "sha256-nrquEtogCrq1gGPu9gTHn7+JrR39MesGyB9IvzMQa80="
+    "aarch64-darwin": "sha256-LDBCqOxDI6lhoQ04kpKvjvM7Ha9v6kgThdxVeWWUTR4=",
+    "x86_64-darwin": "sha256-qxrIuKuTbnDkN9miSB/c6arISFnGFy4UH6ZP2QcqYa8=",
+    "aarch64-linux": "sha256-DxDA1gHAOmc67wZZV4ojjmRkq7y4muaJPYIS5LXpYbc=",
+    "x86_64-linux": "sha256-VPCryzjhwF5hr4N07OybueRBOPf33vobY9nr7AZpwpU="
   }
 }
