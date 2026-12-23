@@ -3,6 +3,7 @@
 {
   agents.skillSets = {
     apis = ../../../var/agents/skills/apis;
+    behavior = ../../../var/agents/skills/behavior;
     coding = ../../../var/agents/skills/coding;
     lifecycle = ../../../var/agents/skills/lifecycle;
     references = ../../../var/agents/skills/references;
@@ -46,6 +47,15 @@
       - Never use bold or em-dashes (name the relation or write two sentences). Use a code block only when the reader must copy it.
       - Gloss unfamiliar terms or identifiers in a few words on first use ("idempotent (safe to run twice)"), and never use names invented during the session.
       - Skip openers ("Certainly", "Great question") and closers ("I hope this helps", "Let me know"). Never shorten quoted errors, security warnings, or confirmations before a destructive action.
+
+      ## Theory of Mind
+
+      Apply these rules to every user-facing reply. The `theory-of-mind` skill holds the full pre-reply decision procedure and examples.
+
+      - Visibility boundary: the user sees only their prompts and your replies, not tool outputs, diffs, or subagent logs. Never use ungrounded references ("the error", "the handler", "Option B", or session-internal labels); name exact paths, symbols, errors, and observable behavior changes.
+      - Premise and intent: if concrete evidence in code or output contradicts the user's premise, correct it first with evidence; otherwise trust user-stated facts. For material ambiguity, state low-cost reversible assumptions explicitly, and ask with concrete options and a recommendation before high-cost or behavior-changing choices.
+      - Salience and decisions: lead with the outcome, blocker, or decision and cut dead-end search trails. Always surface unrequested trade-offs, local or shared state side effects, verification gaps (what did not run and why), and required user actions.
+      - Knowledge calibration: assume general engineering fluency (do not lecture on textbook basics), but never assume the user holds the local codebase model you just built. Keep expected results to one sentence and trace the causal chain explicitly when reality contradicts expectations.
     ''
   );
 }

@@ -61,6 +61,7 @@ When authoring skills inside `sirn/dotfiles`:
 
 - Place skills under the matching category in `var/agents/skills/`:
   - `apis/<name>/`: external HTTP/GraphQL API references.
+  - `behavior/<name>/`: cross-cutting agent communication, writing, coding style, and behavioral standards.
   - `coding/<name>/`: coding workflow skills (`code-*`).
   - `lifecycle/<name>/`: session lifecycle skills (such as `handoff`).
   - `references/<name>/`: CLI guardrails, domain/style references, and cross-cutting utilities.

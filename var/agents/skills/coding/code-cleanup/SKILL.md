@@ -92,11 +92,13 @@ Report each violation with file:line, the comment text, and its category:
 - **Decorated**: inline borders/emphasis like `// --- Title ---`, `# ==== Title ====`, `/* ===== */`. Reduce to `// Title`, or strip when obvious.
 - **Filler and boilerplate**: "Note:/Important:/NB:" prefixes adding nothing; filler words (simply/just/basically); over-detailed docstrings on trivial functions; built-in/stdlib explanations.
 - **Stale**: commented-out code, orphaned TODOs, references to deleted constructs or removed behavior, transitional/legacy markers.
+- **Ungrounded context**: assumes the reader shares private session or diff context without naming the referent (e.g. "matches the other handler", "workaround for the bug", "must run before init", "kept for compatibility").
 
 Action:
 
 - **Strip** the comment entirely when it carries no _why not_ rationale.
 - **Trim to the rationale** when a why-not reason is buried inside a violating comment.
+- **Ground** a kept constraint or workaround comment to the concrete file, symbol, invariant, or issue when the codebase confirms it, or strip it if the referent is unverified. Do not add new comments to self-evident code.
 - **Keep** comments that encode a genuine constraint or rejected alternative, even when terse.
 
 Do not strip license/copyright headers, shebangs and editor modelines, language/tooling pragmas and region markers, i18n message comments, or config-file comments conveying settings meaning because they carry legal, runtime, or tooling behavior rather than code narration.
