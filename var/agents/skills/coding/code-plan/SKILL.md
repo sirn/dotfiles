@@ -25,10 +25,17 @@ Consult local design references when they apply so the plan aligns with local ar
 
 - Verify external library, protocol, or database/ORM constraints against official docs (note version requirements and pitfalls) so the plan does not rely on stale or nonexistent APIs.
 - Evaluate simplicity first: consider no-code, deletion, or minimal viable scope before adding abstractions, fields, or endpoints because every extra layer adds maintenance cost and regression risk.
+- Model multi-phase lifecycles explicitly: represent lifecycle phases as an explicit enum or tagged union with phase-scoped payloads and centralized transitions instead of adding correlated boolean flags (`isLoading`, `isReady`, `hasError`) or nullable temporary fields. When planning a refactor handed off from `code-cleanup`, preserve serialized wire and storage formats or include an explicit migration step.
+- Scrutinize new and existing dependencies: prefer the language standard library or roughly 5 to 50 lines of local code over adding a new package, and inspect the transitive dependency tree (including default features or optional extras) before proposing any dependency. Keep external dependencies for security-critical and specification-heavy domains (cryptography, TLS, authentication, complex parsers and codecs, timezone databases, Unicode, database drivers, async runtimes, and OS or FFI abstractions).
 - Go deep, not wide: trace the exact invariants, callers, data flow, and real failure modes of the requested change thoroughly instead of widening into adjacent refactors, unrelated cleanup, or invented problems that cannot occur under actual callers or constraints, because scope creep and speculative guards waste effort and muddy the design.
 - Right-size each step to the smallest independently testable deliverable so each step carries a concrete verification command rather than bundling unrelated work or splitting trivial scaffolding.
 - Identify up to five high-likelihood edge cases or failure modes actually implied by the requirements and real callers (inputs or conditions that silence in a spec does not excuse breaking; omit padding or hypothetical scenarios that do not apply) and pin each one to a test in the step that owns that code so critical invariants are tested explicitly without inflating scope.
 - For production-bound changes, flag material risks: security/authz, data loss, migration/backfill hazards, breaking contract changes, and rollback safety so irreversible hazards are caught before code is written.
+
+Examples (explicit state design and dependency choice):
+
+- State design (avoid -> prefer): Avoid adding `isConnecting: bool`, `isConnected: bool`, and `retryAfter: Option<Instant>` to an existing struct. Plan an explicit `SessionState` enum (`Disconnected`, `Connecting`, `Connected(Socket)`, `Backoff { retry_after: Instant, err: Error }`) with one transition method and explicit serialization mapping if persisted.
+- Dependency choice (avoid -> prefer): Avoid adding `lodash` for one `debounce` call or enabling default features that drag in a second TLS or HTTP stack (`direct -> transitive-a -> transitive-b`). Plan a small local helper or `default-features = false`, while keeping vetted external packages for domains like JWT verification or SQL and YAML parsing.
 
 ### Step 4 - Self-Review Before Reporting
 
@@ -45,7 +52,7 @@ Before delivering the plan, check it inline against four criteria so gaps and dr
 Present only the sections relevant to the task:
 
 1. **Context & Constraints**: Relevant files, conventions, integration points, and external doc constraints.
-2. **Simplicity & Tradeoffs**: Simpler alternatives considered, design choices, and assumptions.
+2. **Simplicity & Tradeoffs**: Simpler alternatives considered (including standard library or small local code vs. external dependencies and explicit state representations), design choices, and assumptions.
 3. **Design**: Module boundaries, API shapes, or schema/migration details as needed.
 4. **Review Focus**: Up to five high-likelihood edge cases or failure modes implied by the requirements, naming the condition, expected behavior, and owning step/test.
 5. **Risks & Mitigations**: Security, data integrity, compatibility, or rollback hazards.

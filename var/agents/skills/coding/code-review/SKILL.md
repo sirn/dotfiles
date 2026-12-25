@@ -23,9 +23,9 @@ Apply a reviewer lens to review {files}:
 
 Review across these axes:
 
-- **correctness/quality**: bugs, logic errors, edge cases, error handling, resource leaks, concurrency, performance traps.
+- **correctness/quality**: bugs, logic errors, edge cases, error handling, resource leaks, concurrency, performance traps, and implicit state machines (correlated booleans, phase-scoped nullable fields, scattered status guards or writes, or fragile call-order rules that allow impossible states instead of an explicit enum or tagged union).
 - **security**: OWASP risks, injection flaws, auth/authz, cryptography, sensitive data exposure, dependency risks, secure defaults.
-- **convention/simplicity**: assess using the 24 Fowler code smells. Read the `martin-fowler-code-smells` reference and apply each relevant smell's fix (smells are heuristics, never hard violations).
+- **convention/simplicity**: assess using the 24 Fowler code smells (read `martin-fowler-code-smells` and apply each relevant smell as a heuristic, never a hard violation), comment hygiene (flag comments that restate code, narrate history, or lack grounded context), and replaceable direct or transitive dependencies introduced or touched by the diff (micro-utilities, oversized toolkits used for one helper, obsolete polyfills, narrowable default features, or duplicate transitive stacks replaceable with standard library primitives or roughly 5 to 50 lines of custom code). Keep external dependencies for security-critical and specification-heavy domains (cryptography, TLS, authentication, complex parsers and codecs, timezone databases, Unicode, database drivers, async runtimes, and OS or FFI layers).
 
 Binding Rules:
 
@@ -33,6 +33,13 @@ Binding Rules:
 - **Always a judgment call**: each smell is a labeled heuristic, never a hard violation. Skip anything tooling already enforces so review feedback focuses on human judgment rather than mechanical formatting.
 
 Cite the specific source (file and rule) for any violation of identified repo standards {standards_sources} so the author can verify the rule rather than debate preference.
+
+Example findings (state machines and replaceable dependencies):
+
+- Implicit state machine (`src/worker.ts:18-44`): `running`, `draining`, `stopped`, and `drainError` create 8 boolean combinations and let `drainError` stay set while `running` is true. Replace with a tagged union (`idle | running | draining | stopped`) where only `draining` or `stopped` carries error context.
+- Replaceable direct dependency (`Cargo.toml:14`, `src/time.rs:9`): Adding `humantime` pulls 1 direct dependency for a single `parse_duration("5m")` call on a fixed unit set. Replace with a 15-line local helper unless full arbitrary duration syntax is required.
+- Replaceable transitive stack (`Cargo.toml:11`): Default features on `reqwest` drag in `reqwest -> hyper-tls -> native-tls -> openssl-sys` alongside existing `rustls`. Switch to `default-features = false` with `rustls-tls`.
+- Keep external (do not flag): Adding `argon2` for password hashing or `serde_yaml` for YAML parsing stays external because hand-rolling those domains introduces security or specification bugs.
 
 Apply a researcher lens for spec comparison and API verification in {files}:
 
@@ -81,7 +88,8 @@ _(Skip or note if no spec source was found. Keep strictly separate from code qua
 5. **Quality & Logic**
 6. **Simplicity & Convention**
    - **Hard Violations**: documented repo standard breaches (cite specific file and rule).
-   - **Judgment Calls**: the 24 Fowler code smells from `martin-fowler-code-smells` (heuristics/suggestions, never hard violations; skip if tooling already enforces).
+   - **Judgment Calls**: the 24 Fowler code smells from `martin-fowler-code-smells` (heuristics/suggestions, never hard violations; skip if tooling already enforces) and comment-hygiene violations.
+   - **State Machines & Dependencies**: evidenced implicit state machines (fields, impossible combinations, transition sites) and replaceable direct or transitive dependencies (`direct -> ... -> transitive`, call sites, replacement sketch).
 7. **Performance & Best Practices**
 8. **Test/Lint Results** (only when run)
 9. **Quick Wins**

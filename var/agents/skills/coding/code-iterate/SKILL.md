@@ -32,7 +32,13 @@ Run passes continuously without pausing between iterations to ask whether to con
 - **Verify**: Double-check each finding against the surrounding code, callers, and real invariants before classifying it; drop speculative or invented problems that cannot occur in practice so the loop never churns on false positives.
 - **Deduplicate**: Drop issues already addressed or deferred in a prior iteration.
 - **Classify**: critical/high (must fix), medium (should fix), low/speculative (defer).
+- **Partition report-only findings**: Defer cross-boundary implicit state machines (changes to public types, serialized formats, or multiple modules) and non-trivial dependency replacements (transitive-only chains, broad feature-flag changes, or lockfile updates needing network access) directly to Remaining Items with a `code-plan` handoff instead of attempting them inside the loop, because multi-module redesigns break convergence and expand diffs beyond safe iteration boundaries. Fix only local private state machines and trivial offline-testable direct dependency removals in place.
 - **Exit**: If no new actionable findings remain, exit the loop.
+
+Example (fix in loop vs. defer to `code-plan`):
+
+- Fix in iteration pass: Replace private `isOpen` and `isClosing` booleans inside one component with a local enum, or remove an in-scope direct `ms` import replaced by a 10-line helper when tests and lockfile update cleanly offline.
+- Defer to Remaining Items (`code-plan`): Refactoring a persisted `Order` state machine spanning 4 modules, or replacing `tiny-retry -> 7 transitive packages` when callers span outside the target scope or lockfile resolution needs network access.
 
 #### 3. Fix
 
@@ -69,7 +75,7 @@ Apply a worker lens to fix {findings list} in {files}:
 - **Final Verification**: Exact commands run and observed results.
 - **Convergence Status**: Reason the loop stopped (clean run, max iterations, or progress stalled).
 - **Auditor Findings**: Production audit results (if requested).
-- **Remaining Items**: Deferred findings needing manual review or product decisions.
+- **Remaining Items**: Deferred findings needing manual review, product decisions, or a `code-plan` handoff (including any cross-boundary implicit state machines and replaceable direct or transitive dependency chains surfaced by `code-cleanup` or `code-review`).
 
 ## Convergence Rules
 
