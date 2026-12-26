@@ -51,6 +51,8 @@ let
   };
 
   linuxPackages = commonPackages // rec {
+    airpipe = (callPackage ./by-name/airpipe/package.nix { });
+
     helium = (callPackage ./by-name/helium/package.nix { });
 
     udev-forwarder = (callPackage ./by-name/udev-forwarder/package.nix { });
