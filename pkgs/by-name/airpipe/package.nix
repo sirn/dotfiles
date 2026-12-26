@@ -17,6 +17,8 @@ rustPlatform.buildRustPackage rec {
     hash = "sha256-kR0dMmRY/QPzNFAJF5Map6M9geqGfbOhMqAYduTkplU=";
   };
 
+  patches = [ ./stereo-pair.patch ];
+
   cargoHash = "sha256-YXUZnMESMF54qBZzBfMhFe2rhZGs+cDUrnUGABoVVKw=";
 
   nativeBuildInputs = [

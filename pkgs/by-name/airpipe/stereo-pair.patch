@@ -1,0 +1,405 @@
+--- a/src/discovery.rs
++++ b/src/discovery.rs
+@@ -51,6 +51,10 @@
+     /// "ReceiverSessionIsActive" in openairplay/airplay2-receiver. A Devialet
+     /// Phantom never sets it, not even while an iPhone plays.
+     pub const RECEIVER_BUSY: u64 = 1 << 17;
++    /// "TightSyncIsGroupLeader" in openairplay/airplay-spec. Only one member
++    /// of a HomePod stereo pair sets it, and that is the member a sender must
++    /// open the pair's session against.
++    pub const TIGHT_SYNC_IS_GROUP_LEADER: u64 = 1 << 13;
+ }
+ 
+ /// An AirPlay receiver found on the network.
+@@ -65,9 +69,35 @@
+     pub firmware: String,
+     pub features: u64,
+     pub flags: u64,
++    /// Tight-sync UUID shared by the members of a HomePod stereo pair.
++    pub tsid: String,
++    /// Group public name (gpn), the pair name shown by Apple devices.
++    pub group_name: String,
++    pub tight_sync_leader: bool,
++    /// Other physical members of a stereo pair. Empty for a single speaker.
++    pub pair: Vec<Device>,
+ }
+ 
+ impl Device {
++    /// The physical devices a logical target is made of: this one first, then
++    /// the other stereo-pair members.
++    pub fn members(&self) -> Vec<Device> {
++        let clean = |d: &Device| {
++            let mut d = d.clone();
++            d.pair.clear();
++            d
++        };
++        let mut members = Vec::with_capacity(1 + self.pair.len());
++        members.push(clean(self));
++        members.extend(self.pair.iter().map(clean));
++        members
++    }
++
++    /// The name users select for this target: the pair group name if set.
++    pub fn target_name(&self) -> &str {
++        if self.group_name.is_empty() { &self.name } else { &self.group_name }
++    }
++
+     pub fn has_feature(&self, bit: u32) -> bool {
+         self.features & (1u64 << bit) != 0
+     }
+@@ -92,6 +122,7 @@
+     /// terminal and written to devices.toml.
+     fn from_txt(name: String, address: SocketAddr, txt: &HashMap<String, String>) -> Self {
+         let get = |k: &str| printable_line(txt.get(k).map(String::as_str).unwrap_or_default());
++        let flags = parse_hex(&get("flags"));
+         Self {
+             name: printable_line(&name),
+             address,
+@@ -100,7 +131,11 @@
+             manufacturer: get("manufacturer"),
+             firmware: get("fv"),
+             features: parse_features(&get("features")),
+-            flags: parse_hex(&get("flags")),
++            flags,
++            tsid: get("tsid"),
++            group_name: get("gpn"),
++            tight_sync_leader: flags & status::TIGHT_SYNC_IS_GROUP_LEADER != 0,
++            pair: Vec::new(),
+         }
+     }
+ }
+@@ -203,9 +238,36 @@
+             None => unresponsive.push(printable_line(&a.name)),
+         }
+     }
++    let devices = collapse_stereo_pairs(devices);
+     Ok(Scan { devices: devices.into_values().collect(), unresponsive })
+ }
+ 
++/// Collapses HomePod stereo pairs (members sharing tsid) into one logical
++/// target named by gpn, keeping the TightSync leader as the primary device.
++/// The other physical members are kept in Device::pair so the group opens a
++/// session to each of them.
++fn collapse_stereo_pairs(mut devices: BTreeMap<String, Device>) -> BTreeMap<String, Device> {
++    let mut pairs: BTreeMap<String, Vec<String>> = BTreeMap::new();
++    for (name, d) in &devices {
++        if !d.tsid.is_empty() {
++            pairs.entry(d.tsid.clone()).or_default().push(name.clone());
++        }
++    }
++    for names in pairs.into_values() {
++        let mut members: Vec<Device> = names.iter().filter_map(|n| devices.remove(n)).collect();
++        let Some(first) = members.first() else { continue };
++        let target_name = first.target_name().to_string();
++        let leader = members.iter().position(|d| d.tight_sync_leader).unwrap_or(0);
++        let mut leader = members.remove(leader);
++        leader.name = target_name.clone();
++        leader.pair = members;
++        if let Some(old) = devices.insert(target_name, leader) {
++            warn!("two speakers are named {:?} ({} and another); rename one", old.name, old.address);
++        }
++    }
++    devices
++}
++
+ /// Resolves one service to an address and TXT record. Avahi gives up after
+ /// about 5 s; one retry covers speakers that are slow to wake up.
+ async fn resolve(server: &zbus::Proxy<'_>, a: &Advertised) -> Option<Device> {
+@@ -257,6 +319,10 @@
+             firmware: String::new(),
+             features: f,
+             flags: 0x4,
++            tsid: String::new(),
++            group_name: String::new(),
++            tight_sync_leader: false,
++            pair: Vec::new(),
+         };
+         assert!(dev.is_airplay2());
+         assert!(dev.has_feature(feature::PTP_CLOCK));
+@@ -266,6 +332,38 @@
+     }
+ 
+     #[test]
++    fn stereo_pair_members_collapse_to_the_leader() {
++        let base = Device {
++            name: "Office".into(),
++            address: "10.0.0.1:7000".parse().unwrap(),
++            device_id: "LEFT".into(),
++            model: "AudioAccessory6,1".into(),
++            manufacturer: String::new(),
++            firmware: String::new(),
++            features: 0,
++            flags: 0xb8c04,
++            tsid: "PAIR".into(),
++            group_name: "Office".into(),
++            tight_sync_leader: false,
++            pair: Vec::new(),
++        };
++        let mut leader = base.clone();
++        leader.name = "Office (2)".into();
++        leader.address = "10.0.0.2:7000".parse().unwrap();
++        leader.device_id = "RIGHT".into();
++        leader.flags = 0x2bac04;
++        leader.tight_sync_leader = true;
++        let mut devices = BTreeMap::new();
++        devices.insert(base.name.clone(), base);
++        devices.insert(leader.name.clone(), leader);
++        let devices = collapse_stereo_pairs(devices);
++        let pair = devices.get("Office").expect("one logical target named by gpn");
++        assert_eq!(devices.len(), 1);
++        assert_eq!(pair.device_id, "RIGHT", "the TightSync leader carries the target");
++        assert_eq!(pair.members().len(), 2, "both physical members receive audio");
++    }
++
++    #[test]
+     fn txt_records_are_parsed() {
+         let txt = parse_txt(&[b"deviceid=50:5B".to_vec(), b"features=0x1,0x2".to_vec(), b"novalue".to_vec()]);
+         assert_eq!(txt.get("deviceid").map(String::as_str), Some("50:5B"));
+--- a/src/group/mod.rs
++++ b/src/group/mod.rs
+@@ -177,12 +177,12 @@
+     settings: DeviceSettings,
+     gain_db: f32,
+     state: MemberState,
+-    session: Option<SessionHandle>,
+-    /// Lets this speaker use our timing port while connected; revoked on drop.
+-    permit: Option<PeerPermit>,
+-    /// The engine target while streaming, with the `latency_offset_ms` it
+-    /// plays with (a devices.toml change applies on the next connection).
+-    target: Option<(TargetId, i32)>,
++    /// One session per physical endpoint (a stereo pair has two).
++    sessions: Vec<SessionHandle>,
++    /// Lets each physical speaker use our timing port while connected.
++    permits: Vec<PeerPermit>,
++    /// Engine targets while streaming, with the latency offset they play with.
++    targets: Vec<(TargetId, i32)>,
+     failures: usize,
+     /// The current connection attempt; results of older ones are dropped.
+     attempt: u64,
+@@ -204,9 +204,9 @@
+             settings: DeviceSettings::conservative(),
+             gain_db: 0.0,
+             state: MemberState::Idle,
+-            session: None,
+-            permit: None,
+-            target: None,
++            sessions: Vec::new(),
++            permits: Vec::new(),
++            targets: Vec::new(),
+             failures: 0,
+             attempt: 0,
+             last_error: None,
+@@ -216,7 +216,7 @@
+     }
+ 
+     fn has_session(&self, id: SessionId) -> bool {
+-        self.session.as_ref().is_some_and(|s| s.id == id)
++        self.sessions.iter().any(|s| s.id == id)
+     }
+ 
+     /// The speaker ended our session (already released). Usually another
+@@ -258,7 +258,7 @@
+     name: String,
+     /// Which attempt this is (see `Member::attempt`).
+     attempt: u64,
+-    result: Result<(DeviceSettings, SessionHandle, PeerPermit)>,
++    result: Result<(Device, DeviceSettings, Vec<SessionHandle>, Vec<PeerPermit>)>,
+ }
+ 
+ /// A new speaker list and what discovery found for it (see `Group::on_resolved`).
+@@ -467,8 +467,9 @@
+     }
+ 
+     fn send_volume(&self, m: &Member) {
+-        if let Some(s) = &m.session {
+-            s.set_volume(self.volume_inputs(m).airplay_db(self.system));
++        let db = self.volume_inputs(m).airplay_db(self.system);
++        for s in &m.sessions {
++            s.set_volume(db);
+         }
+     }
+ 
+@@ -535,7 +536,7 @@
+                 }
+             }
+             SessionEvent::SpeakerClosed { .. } => {
+-                let started = self.members[i].session.as_ref().map_or_else(Instant::now, |s| s.started);
++                let started = self.members[i].sessions.first().map_or_else(Instant::now, |s| s.started);
+                 self.release(i);
+                 self.suspend.look();
+                 let lost = lost_in_sleep(started, self.suspend.woke_at(), Instant::now());
+@@ -557,25 +558,36 @@
+             // the timing port to it.
+             return;
+         };
+-        let (settings, session, permit) = match c.result {
++        let (device, settings, sessions, permits) = match c.result {
+             Ok(ok) => ok,
+             Err(e) => return self.members[i].on_connect_failed(e),
+         };
+         // devices.toml may have been reloaded while connecting: use it as it is now.
+-        let settings = self.store.device_settings(&session.device).unwrap_or(settings);
+-        let (ip, p) = (session.device.address.ip(), session.ports);
+-        let target = match self.pipeline.engine.add_target(ip, p.data, p.control, settings.latency_offset_ms) {
+-            Ok(t) => t,
+-            Err(e) => return schedule_retry(&mut self.members[i], format!("{e:#}")),
+-        };
++        let settings = self.store.device_settings(&device).unwrap_or(settings);
++        let offset = settings.latency_offset_ms;
++        let mut targets = Vec::new();
++        for session in &sessions {
++            let (ip, p) = (session.device.address.ip(), session.ports);
++            match self.pipeline.engine.add_target(ip, p.data, p.control, offset) {
++                Ok(t) => targets.push((t, offset)),
++                Err(e) => {
++                    for (t, _) in targets {
++                        self.pipeline.engine.remove_target(t);
++                    }
++                    return schedule_retry(&mut self.members[i], format!("{e:#}"));
++                }
++            }
++        }
+         info!("{}: streaming", c.name);
+-        send_now_playing(&session, &self.now_playing, &self.pipeline.engine);
++        for session in &sessions {
++            send_now_playing(session, &self.now_playing, &self.pipeline.engine);
++        }
+         let m = &mut self.members[i];
+-        m.device = Some(session.device.clone());
++        m.device = Some(device);
+         m.settings = settings;
+-        m.target = Some((target, settings.latency_offset_ms));
+-        m.session = Some(session);
+-        m.permit = Some(permit);
++        m.targets = targets;
++        m.sessions = sessions;
++        m.permits = permits;
+         m.state = MemberState::Streaming;
+         m.failures = 0;
+         m.last_error = None;
+@@ -585,7 +597,7 @@
+     }
+ 
+     fn on_media(&mut self, ev: MediaEvent) {
+-        let sessions = || self.members.iter().filter_map(|m| m.session.as_ref());
++        let sessions = || self.members.iter().flat_map(|m| m.sessions.iter());
+         match ev {
+             MediaEvent::Track { info, artwork, length } => {
+                 info!("now playing: {}", describe(&info));
+@@ -682,7 +694,7 @@
+                 self.members.len() - 1
+             });
+             let m = &mut self.members[i];
+-            if m.session.is_none()
++            if m.sessions.is_empty()
+                 && let Some(d) = r.found.iter().find(|d| d.name.eq_ignore_ascii_case(name))
+             {
+                 m.device = Some(d.clone());
+@@ -696,7 +708,7 @@
+                         let before = self.volume_inputs(&self.members[i]).airplay_db(self.system);
+                         let m = &mut self.members[i];
+                         m.settings = s;
+-                        if m.session.is_some() {
++                        if !m.sessions.is_empty() {
+                             let after = self.volume_inputs(&self.members[i]);
+                             if let Some(hold) = volume::hold_after_change(before, &after, self.system) {
+                                 info!("{name}: higher volume limit applies when the volume is next changed");
+@@ -768,8 +780,8 @@
+     /// value does not jump with each retry. The largest offset (the speaker
+     /// that plays last) sets it, so video is never early on any speaker.
+     fn report_latency(&mut self) {
+-        let active = |m: &&Member| m.target.is_some() || (m.state == MemberState::Connecting && m.failures == 0);
+-        let offset_of = |m: &Member| m.target.map_or(m.settings.latency_offset_ms, |(_, offset)| offset);
++        let active = |m: &&Member| !m.targets.is_empty() || (m.state == MemberState::Connecting && m.failures == 0);
++        let offset_of = |m: &Member| m.targets.first().map_or(m.settings.latency_offset_ms, |(_, offset)| *offset);
+         let offset = (self.members.iter().filter(active).map(offset_of).max())
+             .or_else(|| self.members.iter().map(|m| m.settings.latency_offset_ms).max());
+         let (latency_ms, jitter_frames) = self.gc.config.latency();
+@@ -805,9 +817,16 @@
+                 // Fresh settings: the user may have edited devices.toml.
+                 let settings = store.device_settings(&device)?;
+                 let volume = VolumeInputs { settings, ..inputs }.airplay_db(system);
+-                let keys = store.keys_for(&device)?;
+-                let (session, permit) = connect(&peers, &ctx, device, keys, volume, if_in_use, events).await?;
+-                Ok((settings, session, permit))
++                let mut sessions = Vec::new();
++                let mut permits = Vec::new();
++                for member in device.members() {
++                    let keys = store.keys_for(&member)?;
++                    let (session, permit) =
++                        connect(&peers, &ctx, member, keys, volume, if_in_use, events.clone()).await?;
++                    sessions.push(session);
++                    permits.push(permit);
++                }
++                Ok((device, settings, sessions, permits))
+             }
+             .await;
+             let _ = results.send(Connected { name, attempt, result });
+@@ -818,26 +837,26 @@
+     /// background, so a slow speaker never blocks the event loop.
+     fn release(&mut self, i: usize) {
+         let m = &mut self.members[i];
+-        if let Some((t, _)) = m.target.take() {
++        for (t, _) in m.targets.drain(..) {
+             self.pipeline.engine.remove_target(t);
+         }
+-        if let Some(s) = m.session.take() {
++        for s in m.sessions.drain(..) {
+             tokio::spawn(s.teardown());
+         }
+-        m.permit = None;
++        m.permits.clear();
+     }
+ 
+     /// Ends every session and waits (briefly) for the speakers to acknowledge.
+     async fn release_all(&mut self) {
+         let mut teardowns = Vec::new();
+         for m in self.members.iter_mut() {
+-            if let Some((t, _)) = m.target.take() {
++            for (t, _) in m.targets.drain(..) {
+                 self.pipeline.engine.remove_target(t);
+             }
+-            if let Some(s) = m.session.take() {
++            for s in m.sessions.drain(..) {
+                 teardowns.push(s.teardown());
+             }
+-            m.permit = None;
++            m.permits.clear();
+         }
+         futures_util::future::join_all(teardowns).await;
+     }
+@@ -889,7 +908,7 @@
+                     state,
+                     retry_in_secs,
+                     volume: (db != MUTED_DB).then(|| api::percent(volume::db_to_level(db))),
+-                    volume_refused: m.session.as_ref().is_some_and(|s| s.volume_refused),
++                    volume_refused: m.sessions.iter().any(|s| s.volume_refused),
+                     default_volume: api::percent(m.settings.default_volume),
+                     max_volume: api::percent(VolumeInputs { hold: None, ..v }.ceiling_level()),
+                     gain_db: m.gain_db,
+--- a/src/store.rs
++++ b/src/store.rs
+@@ -510,6 +510,10 @@
+             firmware: String::new(),
+             features: 0,
+             flags: 0,
++            tsid: String::new(),
++            group_name: String::new(),
++            tight_sync_leader: false,
++            pair: Vec::new(),
+         }
+     }
+ 
+--- a/src/airplay/pair.rs
++++ b/src/airplay/pair.rs
+@@ -122,6 +122,10 @@
+             firmware: String::new(),
+             features: 0,
+             flags: 0,
++            tsid: String::new(),
++            group_name: String::new(),
++            tight_sync_leader: false,
++            pair: Vec::new(),
+         };
+         let identity = LocalIdentity { pairing: Identity::generate(), device_id: String::new() };
+         let result = with_pin(&device, &identity, "Living room PC", || Ok(String::new()), None).await;
