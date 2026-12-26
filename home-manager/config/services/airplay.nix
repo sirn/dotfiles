@@ -1,0 +1,7 @@
+{ ... }:
+
+{
+  services.airplay = {
+    enable = true;
+  };
+}
