@@ -5,6 +5,7 @@
     ./home.nix
     ./home/colors.nix
     ./home/fonts.nix
+    ./services/airpipe.nix
     ./services/airplay.nix
     ./services/tiler.nix
     ./programs/antigravity-cli.nix
