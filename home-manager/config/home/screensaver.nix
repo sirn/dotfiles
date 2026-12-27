@@ -36,7 +36,7 @@ let
           fi
           stop
           clip="''${clips[RANDOM % ''${#clips[@]}]}"
-          mpvpaper -f -l overlay -o "no-audio --loop-file=inf --panscan=1.0" ALL "$clip" &
+          mpvpaper -l overlay -o "no-audio --loop-file=inf --panscan=1.0" ALL "$clip" &
           pid=$!
           echo "$pid" > "$pidFile"
           wait "$pid" || true
