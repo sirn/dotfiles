@@ -108,6 +108,8 @@ in
 
       # Idle
       idle = {
+        pre_action_fade_seconds = 0.0;
+
         behavior_order = lib.mkDefault [
           "lock"
           "screen-off"
