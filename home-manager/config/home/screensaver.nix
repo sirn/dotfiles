@@ -14,24 +14,38 @@ let
 
   screensaver = pkgs.writeShellApplication {
     name = "screensaver";
-    runtimeInputs = [
-      pkgs.mpvpaper
-      pkgs.procps
-    ];
+    runtimeInputs = [ pkgs.mpvpaper ];
     text = ''
+      pidFile="''${XDG_RUNTIME_DIR:-/tmp}/screensaver-''${UID}.pid"
       shopt -s nullglob
       clips=("${clipDir}"/*.mp4 "${clipDir}"/*.webm "${clipDir}"/*.mkv)
+      stop() {
+        if [ -r "$pidFile" ]; then
+          local pid
+          pid="$(<"$pidFile")"
+          rm -f "$pidFile"
+          if [ -n "$pid" ]; then
+            kill "$pid" 2>/dev/null || true
+          fi
+        fi
+      }
       case "''${1:-}" in
         start)
           if [ "''${#clips[@]}" -eq 0 ]; then
             exit 0
           fi
-          pkill -x mpvpaper || true
+          stop
           clip="''${clips[RANDOM % ''${#clips[@]}]}"
-          exec mpvpaper -f -l overlay -o "no-audio --loop-file=inf --panscan=1.0" ALL "$clip"
+          mpvpaper -f -l overlay -o "no-audio --loop-file=inf --panscan=1.0" ALL "$clip" &
+          pid=$!
+          echo "$pid" > "$pidFile"
+          wait "$pid" || true
+          if [ -r "$pidFile" ] && [ "$(<"$pidFile")" = "$pid" ]; then
+            rm -f "$pidFile"
+          fi
           ;;
         stop)
-          pkill -x mpvpaper || true
+          stop
           ;;
       esac
     '';
