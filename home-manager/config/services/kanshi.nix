@@ -22,7 +22,7 @@ in
           criteria = "Dell Inc. AW3225QF 13T4YZ3";
           mode = "3840x2160@240Hz";
           position = "0,0";
-          scale = 1.25;
+          scale = 1.5;
         };
       }
       {
